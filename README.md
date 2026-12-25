@@ -31,7 +31,7 @@ Connect Playwright Python to the tabs already open in your Chrome profile. Insta
 
 Use Python 3.10+ and desktop Google Chrome on macOS (Intel or Apple Silicon) or Windows (x64 or ARM64). This independently maintained fork of Microsoft Playwright uses the [PyPI distribution `playwright-local-bridge`](https://pypi.org/project/playwright-local-bridge/). Your scripts still import `playwright`.
 
-**Current release · 1.66.0.1.** Use the published Python package with its matching unpacked extension. We are preparing 1.66.0.2 for public Chrome Web Store distribution. The store item is a draft. Existing users can keep their current package, extension and pairing.
+**Current release · 1.66.0.1.** Keep your existing Python package, unpacked extension and pairing. We submitted 1.66.0.2 to the Chrome Web Store for review. Chrome will publish it automatically on approval. If it appears before the matching Python package reaches PyPI, wait for both before switching. The store extension uses a different ID and requires a new pairing.
 
 | Python version | Chrome extension | Expected ID |
 |---|---|---|

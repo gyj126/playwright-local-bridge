@@ -31,7 +31,7 @@
 
 支持 macOS（Intel 和 Apple 芯片）及 Windows（x64 和 ARM64），需安装 Python 3.10 或更高版本和桌面版 Google Chrome。本项目由第三方独立维护，安装时使用 [PyPI 包名 `playwright-local-bridge`](https://pypi.org/project/playwright-local-bridge/)，代码仍然导入 `playwright`。
 
-**当前正式版为 1.66.0.1。** 请使用已发布的 Python 包和对应的解压版扩展。1.66.0.2 正在准备公开上架 Chrome 网上应用店，商店条目目前处于草稿阶段。现有用户可继续使用原版和已有配对。
+**当前正式版为 1.66.0.1。** 现有用户可以继续使用原来的 Python 包、解压版扩展和配对。1.66.0.2 已提交 Chrome 网上应用店审核，通过后将自动上架。如果商店扩展先上线，请等 PyPI 发布配套版本后再一起切换。商店扩展使用新 ID，首次使用需要重新配对。
 
 | Python 包版本 | Chrome 扩展 | 对应 ID |
 |---|---|---|

@@ -2,7 +2,7 @@
 
 ## 1.66.0.2 · Unreleased store candidate
 
-The Chrome Web Store draft has ID `lhpekfnkpphfcggdddbmnchhhfongchc`. The current public release remains 1.66.0.1. Its Python package and unpacked extension with ID `bdoodafiliebmbglndmpcbikejndihkh` stay usable together.
+We submitted Chrome Web Store item `lhpekfnkpphfcggdddbmnchhhfongchc` for review with automatic publication on approval. The current public release remains 1.66.0.1. Its Python package and unpacked extension with ID `bdoodafiliebmbglndmpcbikejndihkh` stay usable together.
 
 - Bind the Python launcher, relay origin and unpacked build to the new ID. Keep old credentials separate. Users switching from the previous ID pair again once per profile. Both Python APIs keep the same connection string.
 - Preserve local pairing, the compatibility relay, token checks, manual tab selection and optional grouping. The standard Python connection still leaves automatic grouping off. The permissions remain `debugger`, `tabs`, `tabGroups` and `storage`.

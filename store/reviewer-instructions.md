@@ -1,6 +1,6 @@
 # Playwright Local Bridge review guide
 
-This guide tests the **1.66.0.2 store candidate** with a matching Python build. Use the candidate commit and extension item ID provided in **Test instructions** in the developer dashboard. The earlier PyPI 1.66.0.1 package targets a different unpacked installation. The first store release is staged for publication after approval.
+This guide tests the **1.66.0.2 store candidate** with a matching Python build. Use the candidate commit and extension item ID provided in **Test instructions** in the developer dashboard. The earlier PyPI 1.66.0.1 package targets a different unpacked installation. The store will publish the extension automatically after approval.
 
 No account with the publisher, paid service, remote control server or sign-in to a test website is needed. The Python build downloads verified upstream wheels and installs package dependencies. The example serves one fixed test page on your own computer.
 

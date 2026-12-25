@@ -64,16 +64,16 @@ The first three version fields match the pinned upstream client. Use a positive 
 ### First public store release
 
 1. Merge the reviewed candidate into main and wait for [verification](.github/workflows/ci.yml). Confirm the store ID and both public privacy links. Record the full commit SHA and the SHA-256 of the store ZIP from the `chrome-web-store` artifact. Extract the outer Actions archive first.
-2. Follow the [manual store checklist](store/README.md). Upload the store ZIP to the existing item and choose deferred publication. Give reviewers the pinned source revision. **Wait for approval before pushing the first store release tag.** If changes are requested, keep the existing public release available and coordinate any new version across all builds.
-3. After approval, confirm the exact reviewed commit with `git rev-parse HEAD`. From that commit, publish the matching tag once.
+2. Follow the [manual store checklist](store/README.md). We submitted 1.66.0.2 with automatic publication on approval. **Wait for Google to approve the submitted version before pushing the first store release tag.** If changes are requested, keep the existing public release available and coordinate any new version across all builds.
+3. Confirm the approved version, submitted ZIP digest and four platform checks. Tag the exact [submitted revision](https://github.com/gyj126/playwright-local-bridge/commit/17f4cca846ceac74768382b2b76d3aee30971e8c) once, even if documentation on `main` has moved on.
 
 ```sh
-git tag v1.66.0.2
+git tag v1.66.0.2 17f4cca846ceac74768382b2b76d3aee30971e8c
 git push origin v1.66.0.2
 ```
 
 4. Wait for the [release workflow](.github/workflows/release.yml). It checks the tag, main ancestry and store binding, tests wheels on four architectures, publishes via PyPI Trusted Publishing and creates the two-file GitHub Release. It verifies public digests and installs from PyPI using pip and uv. Compare the store ZIP digest to the reviewed copy.
-5. Once the pairing of public artifacts and approved build is verified, publish the staged item in the dashboard before its deadline. Check public installation, search visibility, pairing and upgrades in test profiles. Update the guides and changelog with the verified public link and release status.
+5. The store and PyPI publish independently. Check public installation, search visibility, pairing and upgrades in test profiles. Update the guides and changelog with the verified public link and release status once both are available.
 
 ### Later updates
 
