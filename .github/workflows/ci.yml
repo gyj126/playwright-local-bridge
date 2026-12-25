@@ -80,8 +80,29 @@ jobs:
           if [[ -n "$INPUT_VERSION" ]]; then export BRIDGE_VERSION="$INPUT_VERSION"; fi
           node --test tests/profile-tabs.test.mjs
           python scripts/package_release.py --extension-only
+          if [[ -f scripts/store-item-id.txt ]]; then
+            python scripts/configure_store.py --check
+          else
+            python scripts/package_release.py --store-draft
+          fi
           cd dist
           sha256sum -c SHA256SUMS.txt
+      # Keep the store package out of the two-file GitHub Release artifact.
+      # Before binding, only the initial, lower-version draft is for upload.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: hashFiles('scripts/store-item-id.txt') == ''
+        with:
+          name: chrome-web-store-draft
+          path: dist/playwright-local-bridge-store-draft.zip
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: hashFiles('scripts/store-item-id.txt') != ''
+        with:
+          name: chrome-web-store
+          path: dist/playwright-local-bridge-store.zip
+          if-no-files-found: error
+          retention-days: 60
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: extension

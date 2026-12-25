@@ -4,9 +4,7 @@ import json
 import time
 from urllib.request import urlopen
 
-from build_wheels import NAME, PLATFORMS, PROJECT, ROOT, VERSION, wheel_filename
-
-DIST = ROOT / "dist"
+from build_wheels import NAME, OUT, PLATFORMS, PROJECT, VERSION, wheel_filename
 
 
 def fetch(url):
@@ -24,13 +22,13 @@ def verify():
     if len(files) != len(expected) or {item["filename"] for item in files} != expected:
         raise ValueError("Unexpected list of wheels on PyPI")
     for item in files:
-        wheel = DIST / item["filename"]
+        wheel = OUT / item["filename"]
         if (item["yanked"] or item["size"] != wheel.stat().st_size
                 or hashlib.sha256(wheel.read_bytes()).hexdigest() != item["digests"]["sha256"]):
             raise ValueError(f"Wheel differs from tested artifact: {wheel.name}")
         print(wheel.name, item["digests"]["sha256"])
     for asset in ("playwright-local-bridge-extension.zip", "SHA256SUMS.txt"):
-        if fetch(f"{PROJECT}/releases/latest/download/{asset}") != (DIST / asset).read_bytes():
+        if fetch(f"{PROJECT}/releases/latest/download/{asset}") != (OUT / asset).read_bytes():
             raise ValueError(f"Latest asset differs from tested artifact: {asset}")
         print("Verified", asset)
 

@@ -1,0 +1,5 @@
+{
+  "extensionDescription": {
+    "message": "通过一次配对，让本机 Playwright Python 脚本连接已有的 Chrome 标签页，随时管理连接和撤销授权。"
+  }
+}

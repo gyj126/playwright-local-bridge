@@ -84,7 +84,9 @@ const ManageApp: React.FC = () => {
 
   return (
     <div className='page'>
-      <PageHeader />
+      <PageHeader>
+        <a className='page-header-link' href={text('https://github.com/gyj126/playwright-local-bridge/blob/main/PRIVACY.md', 'https://github.com/gyj126/playwright-local-bridge/blob/main/PRIVACY.zh-CN.md')} target='_blank' rel='noreferrer'>{text('Privacy policy', '隐私政策')}</a>
+      </PageHeader>
       <div className='card'>
         <div className='card-header'>
           <h2 className='card-title'>{paired ? text('Local client paired', '本机已配对') : text('No local pairing', '尚未配对')}</h2>

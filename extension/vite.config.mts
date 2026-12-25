@@ -1,5 +1,6 @@
 /**
  * Copyright (c) Microsoft Corporation.
+ * Modified for localized Playwright Local Bridge releases.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,6 +25,10 @@ export default defineConfig({
     react(),
     viteStaticCopy({
       targets: [
+        ...['en', 'zh_CN'].map(locale => ({
+          src: `../../_locales/${locale}/messages.json`,
+          dest: `_locales/${locale}`
+        })),
         {
           src: '../../icons/*',
           dest: 'icons'
@@ -40,7 +45,7 @@ export default defineConfig({
   environments: {
     client: {
       build: {
-        outDir: resolve(__dirname, 'dist/'),
+        outDir: resolve(__dirname, process.env.BRIDGE_EXTENSION_DIST || 'dist/'),
         emptyOutDir: false,
         minify: false,
         rollupOptions: {
@@ -57,7 +62,7 @@ export default defineConfig({
     sw: {
       consumer: 'client',
       build: {
-        outDir: resolve(__dirname, 'dist/'),
+        outDir: resolve(__dirname, process.env.BRIDGE_EXTENSION_DIST || 'dist/'),
         emptyOutDir: false,
         minify: false,
         lib: {

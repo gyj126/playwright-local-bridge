@@ -24,7 +24,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Check tag syntax, upstream and main ancestry
+      - name: Check tag syntax, upstream, store binding and main ancestry
         id: tag
         run: |
           set -euo pipefail
@@ -33,6 +33,7 @@ jobs:
           [[ "$(git rev-parse HEAD)" == "$(git rev-list -n1 "$GITHUB_REF_NAME")" ]]
           export BRIDGE_VERSION="${GITHUB_REF_NAME#v}"
           python3 -c 'from scripts.build_wheels import VERSION; print(VERSION)'
+          python3 scripts/configure_store.py --check
           echo "version=$BRIDGE_VERSION" >> "$GITHUB_OUTPUT"
 
   verify:
@@ -125,7 +126,7 @@ jobs:
             cat > "$RUNNER_TEMP/notes.md" <<EOF
           Install the [Python package](https://pypi.org/project/playwright-local-bridge/$VERSION/) with \`uv add playwright-local-bridge\` or \`python -m pip install playwright-local-bridge\`. Use an environment without Microsoft's playwright distribution.
 
-          Extract **$zip** and load its folder at \`chrome://extensions/\`. Use \`extension://chrome?bridge=local\` with Playwright Python. Only approve a pairing you initiated. The paired client can access ordinary signed-in tabs in this profile.
+          Find installation options in the [current guide]($root#installation). For manual installation, extract **$zip** and load its folder at \`chrome://extensions/\`. Choose a single installation method per Chrome profile. When switching from the original 1.66.0.1 unpacked build, pair again with the new extension. Use \`extension://chrome?bridge=local\` with Playwright Python. Only approve a pairing you initiated. The paired client can access ordinary signed-in tabs in this profile.
 
           [English guide]($root/blob/$tag/README.md) · [中文安装指南]($root/blob/$tag/README.zh-CN.md) · [Changes]($root/blob/$tag/CHANGELOG.md) · [Build and tests]($root/actions/runs/$GITHUB_RUN_ID)
           EOF

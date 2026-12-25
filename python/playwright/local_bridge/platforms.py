@@ -11,7 +11,7 @@ from pathlib import Path
 from sys import platform
 from threading import Thread
 
-EXTENSION_ID = "bdoodafiliebmbglndmpcbikejndihkh"
+EXTENSION_ID = "lhpekfnkpphfcggdddbmnchhhfongchc"
 
 
 def validate_profile(profile: str) -> str:
@@ -75,7 +75,12 @@ def account(profile: str, user_data_dir: str | None) -> str:
     else:
         raise RuntimeError("Unable to locate the Chrome data directory. Specify userDataDir on macOS or Windows.")
     path = os.path.normcase(root.resolve() / validate_profile(profile))
-    return "Playwright Local Bridge/" + hashlib.sha256(os.fsencode(path)).hexdigest()
+    # An unpacked profile from 1.66.0.1 keeps its existing key. A different
+    # extension has different browser storage, so it needs a separate pairing.
+    identity = os.fsencode(path)
+    if EXTENSION_ID != "bdoodafiliebmbglndmpcbikejndihkh":
+        identity = EXTENSION_ID.encode("ascii") + b"\0" + identity
+    return "Playwright Local Bridge/" + hashlib.sha256(identity).hexdigest()
 
 
 @contextmanager

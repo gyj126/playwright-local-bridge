@@ -1,5 +1,7 @@
 """The platform tests never start Chrome or touch a real credentials store."""
 
+import hashlib
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -106,3 +108,17 @@ def test_native_store_only(system, module, cls, monkeypatch):
     with pytest.raises(RuntimeError, match="credential store") as error:
         api.load_key("account")
     assert "private detail" not in str(error.value)
+
+
+def test_store_id_gets_its_own_pairing_without_losing_legacy_keys(tmp_path, monkeypatch):
+    profile = "Default"
+    path = os.path.normcase(tmp_path.resolve() / profile)
+    legacy = "Playwright Local Bridge/" + hashlib.sha256(os.fsencode(path)).hexdigest()
+    monkeypatch.setattr(api, "EXTENSION_ID", "bdoodafiliebmbglndmpcbikejndihkh")
+    assert api.account(profile, str(tmp_path)) == legacy
+    monkeypatch.setattr(api, "EXTENSION_ID", "a" * 32)
+    store = api.account(profile, str(tmp_path))
+    assert store != legacy
+    assert store == api.account(profile, str(tmp_path))
+    monkeypatch.setattr(api, "EXTENSION_ID", "b" * 32)
+    assert api.account(profile, str(tmp_path)) not in (legacy, store)

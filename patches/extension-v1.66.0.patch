@@ -15,15 +15,38 @@ index 57cf42d..8b0f927 100644
  # Playwright Chrome Extension
  
  ## Introduction
+diff --git b/packages/extension/_locales/en/messages.json b/packages/extension/_locales/en/messages.json
+new file mode 100644
+index 0000000..bf76786
+--- /dev/null
++++ b/packages/extension/_locales/en/messages.json
+@@ -0,0 +1,5 @@
++{
++  "extensionDescription": {
++    "message": "Connect local Playwright Python scripts to existing Chrome tabs with one-time pairing and user-controlled access."
++  }
++}
+diff --git b/packages/extension/_locales/zh_CN/messages.json b/packages/extension/_locales/zh_CN/messages.json
+new file mode 100644
+index 0000000..7d9eaf0
+--- /dev/null
++++ b/packages/extension/_locales/zh_CN/messages.json
+@@ -0,0 +1,5 @@
++{
++  "extensionDescription": {
++    "message": "通过一次配对，让本机 Playwright Python 脚本连接已有的 Chrome 标签页，随时管理连接和撤销授权。"
++  }
++}
 diff --git b/packages/extension/bundle-notices.mjs b/packages/extension/bundle-notices.mjs
 new file mode 100644
-index 0000000..960bb7e
+index 0000000..1cb8426
 --- /dev/null
 +++ b/packages/extension/bundle-notices.mjs
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,27 @@
 +// Keep the unpacked directory redistributable independently of the sources.
 +import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 +
++const output = process.env.BRIDGE_EXTENSION_DIST || 'dist';
 +const read = path => readFileSync(path, 'utf8').trim();
 +const notices = new Map();
 +function include(name, text) {
@@ -44,9 +67,9 @@ index 0000000..960bb7e
 +include('GitHub Primer colors', read('src/ui/colors.css').split('*/')[0].slice(2).trim());
 +
 +for (const file of ['LICENSE', 'NOTICE'])
-+  copyFileSync('../' + file, 'dist/' + file);
++  copyFileSync('../' + file, output + '/' + file);
 +const text = [...notices].map(([license, packages]) => packages.join(', ') + '\n\n' + license);
-+writeFileSync('dist/THIRD_PARTY_NOTICES.txt', text.join('\n\n------------\n\n') + '\n');
++writeFileSync(output + '/THIRD_PARTY_NOTICES.txt', text.join('\n\n------------\n\n') + '\n');
 diff --git a/packages/extension/icons/icon-128.png b/packages/extension/icons/icon-128.png
 index c4bc8b02508b40cec8a0d73465324a9612744172..9131e9054aeb39815f5932c8196a0694317798a2 100644
 GIT binary patch
@@ -386,7 +409,7 @@ z@^I#3;35IXEX{AUet7iue`*aWrKGYlvwUmK3>U&Y^UO2PJpX0>1&i=L)g8X}X8-^I
 M07*qoM6N<$f|%yhxBvhE
 
 diff --git a/packages/extension/manifest.json b/packages/extension/manifest.json
-index 39b0332..b6f6b4a 100644
+index 39b0332..81dfb68 100644
 --- a/packages/extension/manifest.json
 +++ b/packages/extension/manifest.json
 @@ -1,24 +1,21 @@
@@ -396,7 +419,7 @@ index 39b0332..b6f6b4a 100644
 +  "name": "Playwright Local Bridge",
    "version": "0.7.0",
 -  "description": "Connect your browser to AI agents through Playwright MCP server and CLI. Enables AI-driven web testing, debugging, and automation.",
-+  "description": "Pair a local Playwright script with this Chrome profile. Manage connections and revoke access from the extension.",
++  "description": "__MSG_extensionDescription__",
 +  "incognito": "not_allowed",
    "permissions": [
      "debugger",
@@ -418,12 +441,13 @@ index 39b0332..b6f6b4a 100644
      "default_icon": {
        "16": "icons/icon-16.png",
        "32": "icons/icon-32.png",
-@@ -32,5 +29,5 @@
+@@ -32,5 +29,6 @@
      "48": "icons/icon-48.png",
      "128": "icons/icon-128.png"
    },
 -  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwRsUUO4mmbCi4JpmrIoIw31iVW9+xUJRZ6nSzya17PQkaUPDxe1IpgM+vpd/xB6mJWlJSyE1Lj95c0sbomGfVY1M0zUeKbaRVcAb+/a6m59gNR+ubFlmTX0nK9/8fE2FpRB9D+4N5jyeIPQuASW/0oswI2/ijK7hH5NTRX8gWc/ROMSgUj7rKhTAgBrICt/NsStgDPsxRTPPJnhJ/ViJtM1P5KsSYswE987DPoFnpmkFpq8g1ae0eYbQfXy55ieaacC4QWyJPj3daU2kMfBQw7MXnnk0H/WDxouMOIHnd8MlQxpEMqAihj7KpuONH+MUhuj9HEQo4df6bSaIuQ0b4QIDAQAB"
-+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyNqVtMYlUoWejya4aIUJr/peHoeDPSusV+BhZ6jivnyZFmYU3S866IJBGfRXjzT3qCkeGZSaP1Zd+FGe7Zb2eV+vVSuHtlSWHVXgJpc7BU8zArdtZP5jUPFv4qYUrvbsVZlC38y63n9g635wC7fiD3ElYp2irIse+qsq+ZA4zqT+4xHskS4Dkkelp61HU+wPVQGjLEIX9cy+jvY3mIq6YExhxuYiphMpxhRZv9fBjirJ5LDvlhV5H6dT46tlgDB6Uar6QbhP0M0rKUq1JUzPv/jE3FV1CobGVIJTa4SxpDT8jwmFeLau+11FmCarXoDle+SxKhQptiEwvK94mtM/lQIDAQAB"
++  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyt7TY+2JPlz/oeL9qgmOnX2sAQMy1W3UIPX9FzDrhIjpjBkAbdsp5+QDXMmYsoRGwl4QXzKhsDiOCS01eUqlPLvHOh6wvwI3YnfJM3O24gsqpd1h3ujE3YFIvTG4Bqnl5M68XGI6TPFvNDBS+SkP7Gj1lMqLZypYGxr0cbfe6hqmRAQ3WeiBRBJ+GrjSt0+Z67OTPSX9g4QwevrPhy4UKK27THVJUcolf4Papro85j+LrQ7ul5abyjcms/mXIr11U0zCwiSltAZIdm3+4oLj1qNShJgGOnKD8FGJkcZi9sMI5jJnd5zCnIdgAyroJ1ckK7BMJyzKyBPbnI8m77/6gwIDAQAB",
++  "default_locale": "en"
  }
 diff --git b/packages/extension/octicons-license.txt b/packages/extension/octicons-license.txt
 new file mode 100644
@@ -2112,7 +2136,7 @@ index 652cc40..8f2e11d 100644
 \ No newline at end of file
 +</html>
 diff --git a/packages/extension/src/ui/connect.tsx b/packages/extension/src/ui/connect.tsx
-index 937c2b1..1d93e91 100644
+index 937c2b1..51b72b7 100644
 --- a/packages/extension/src/ui/connect.tsx
 +++ b/packages/extension/src/ui/connect.tsx
 @@ -1,5 +1,6 @@
@@ -2197,12 +2221,13 @@ index 937c2b1..1d93e91 100644
        const relayUrl = params.get('mcpRelayUrl');
        const urlError = relayUrlError(relayUrl);
        if (urlError) {
-@@ -143,9 +177,24 @@ const ConnectApp: React.FC = () => {
+@@ -143,9 +177,25 @@ const ConnectApp: React.FC = () => {
    return (
      <div className='page'>
        <PageHeader>
 -        <a className='page-header-link' href='manage.html' target='_blank' rel='noreferrer'>Manage clients</a>
 +        <a className='page-header-link' href='manage.html' target='_blank' rel='noreferrer'>{text('Manage connections', '管理连接')}</a>
++        <a className='page-header-link' href={text('https://github.com/gyj126/playwright-local-bridge/blob/main/PRIVACY.md', 'https://github.com/gyj126/playwright-local-bridge/blob/main/PRIVACY.zh-CN.md')} target='_blank' rel='noreferrer'>{text('Privacy policy', '隐私政策')}</a>
        </PageHeader>
        <div className='card'>
 +        {approval && <>
@@ -2211,7 +2236,7 @@ index 937c2b1..1d93e91 100644
 +            <div>{text('Only approve if you just started the script and the code below matches the one in your terminal.', '请核对终端显示的配对码。只有你刚刚启动脚本，且两边的配对码一致时，才应授权。')}</div>
 +            <strong style={{ fontSize: 28, lineHeight: '40px', letterSpacing: 5, fontFamily: 'monospace' }}>{approval.code}</strong>
 +            <div className='warning-banner'>{icons.alert()}<div>
-+              {text('Programs with this pairing key can read and control existing and new web pages across all windows of this profile, including signed-in sites. They can reconnect without asking again.', '授权后，持有本机配对凭据的程序可在连接期间读取和操作此配置所有窗口中已打开及新开的普通网页，包括已登录的网站。后续连接无需再次确认。')}
++              {text('Programs with this pairing key can read and control existing and new web pages across all windows of this profile, including signed-in sites. The local program can receive URLs, titles, page contents, screenshots and debugging data. It can reconnect without asking again.', '授权后，持有本机配对凭据的程序可在连接期间读取和操作此配置所有窗口中已打开及新开的普通网页，包括已登录的网站。程序可获取网址、标题、网页内容、截图和调试数据。后续连接无需再次确认。')}
 +            </div></div>
 +            <div className='muted'>{text('Connections preserve tab groups and focus by default. Use the extension icon to disconnect or revoke access.', '默认保留标签分组和当前焦点。点击扩展图标可随时断开或撤销授权。')}</div>
 +          </div>
@@ -2223,16 +2248,34 @@ index 937c2b1..1d93e91 100644
          {status && <StatusBanner status={status} />}
  
          {status?.type === 'connecting' && (
-@@ -156,7 +205,7 @@ const ConnectApp: React.FC = () => {
+@@ -155,8 +205,8 @@ const ConnectApp: React.FC = () => {
+               <div>
                  Allowing this connection exposes the entire browser to the client,
                  including any signed-in sessions, cookies, and content in other tabs and windows.
-                 Once approved, the client may also be able to reconnect later without showing this dialog again,
+-                Once approved, the client may also be able to reconnect later without showing this dialog again,
 -                unless you rotate the token on the <a href='manage.html' target='_blank' rel='noreferrer'>Manage clients</a> page and then restart the browser.
-+                unless you rotate the token on the <a href='manage.html' target='_blank' rel='noreferrer'>{text('Manage connections', '管理连接')}</a> page and then restart the browser.
++                Clients with a valid token can reconnect without this dialog. Only approve a trusted local client.
++                The picker and <a href='manage.html' target='_blank' rel='noreferrer'>{text('Manage connections', '管理连接')}</a> page may load site icons.
                </div>
              </div>
  
-@@ -270,6 +319,7 @@ const StatusBanner: React.FC<{ status: Status }> = ({ status }) => {
+@@ -245,13 +295,11 @@ const GroupItem: React.FC<{ group: CandidateGroup, checked: boolean, onClick: ()
+ };
+
+ const VersionMismatchError: React.FC<{ extensionVersion: string }> = ({ extensionVersion }) => {
+-  const readmeUrl = 'https://github.com/microsoft/playwright/blob/main/packages/extension/README.md';
+-  const chromeWebStoreUrl = 'https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm';
++  const readmeUrl = 'https://github.com/gyj126/playwright-local-bridge#installation';
+   return (
+     <div>
+       Playwright client trying to connect requires newer extension version (current version: {extensionVersion}).{' '}
+-      Update <a href={chromeWebStoreUrl} target='_blank' rel='noopener noreferrer'>Playwright Extension</a> from the Chrome Web Store to the latest version.{' '}
+-      See <a href={readmeUrl} target='_blank' rel='noopener noreferrer'>installation instructions</a> for more details.
++      See the <a href={readmeUrl} target='_blank' rel='noopener noreferrer'>Playwright Local Bridge installation instructions</a> to update.
+     </div>
+   );
+ };
+@@ -270,6 +318,7 @@ const StatusBanner: React.FC<{ status: Status }> = ({ status }) => {
    );
  };
  
@@ -2365,7 +2408,7 @@ index 7db599c..6d24697 100644
    <link rel="icon" type="image/png" sizes="16x16" href="../../icons/icon-16.png">
    <link rel="stylesheet" href="common.css">
 diff --git a/packages/extension/src/ui/manage.tsx b/packages/extension/src/ui/manage.tsx
-index 6408d5f..e1a4339 100644
+index 6408d5f..a166fa0 100644
 --- a/packages/extension/src/ui/manage.tsx
 +++ b/packages/extension/src/ui/manage.tsx
 @@ -1,5 +1,6 @@
@@ -2434,11 +2477,15 @@ index 6408d5f..e1a4339 100644
    const openTab = async (tab: chrome.tabs.Tab) => {
      await chrome.tabs.update(tab.id!, { active: true });
      await chrome.windows.update(tab.windowId, { focused: true });
-@@ -66,15 +85,30 @@ const ManageApp: React.FC = () => {
+@@ -65,16 +84,33 @@ const ManageApp: React.FC = () => {
+
    return (
      <div className='page'>
-       <PageHeader />
+-      <PageHeader />
 -      <h2 className='section-title'>Connected clients</h2>
++      <PageHeader>
++        <a className='page-header-link' href={text('https://github.com/gyj126/playwright-local-bridge/blob/main/PRIVACY.md', 'https://github.com/gyj126/playwright-local-bridge/blob/main/PRIVACY.zh-CN.md')} target='_blank' rel='noreferrer'>{text('Privacy policy', '隐私政策')}</a>
++      </PageHeader>
 +      <div className='card'>
 +        <div className='card-header'>
 +          <h2 className='card-title'>{paired ? text('Local client paired', '本机已配对') : text('No local pairing', '尚未配对')}</h2>
@@ -2468,7 +2515,7 @@ index 6408d5f..e1a4339 100644
            </div>
            {connection.tabs.length > 0 && (
              <div className='list'>
-@@ -86,16 +120,17 @@ const ManageApp: React.FC = () => {
+@@ -86,16 +122,17 @@ const ManageApp: React.FC = () => {
        {!connections.length && (
          <div className='card'>
            <div className='status-banner empty'>
@@ -2508,3 +2555,43 @@ index 6972974..9134b33 100644
        {children}
      </header>
    );
+diff --git a/packages/extension/vite.config.mts b/packages/extension/vite.config.mts
+index 6c88dd8..3cbb792 100644
+--- a/packages/extension/vite.config.mts
++++ b/packages/extension/vite.config.mts
+@@ -1,5 +1,6 @@
+ /**
+  * Copyright (c) Microsoft Corporation.
++ * Modified for localized Playwright Local Bridge releases.
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -24,6 +25,10 @@ export default defineConfig({
+     react(),
+     viteStaticCopy({
+       targets: [
++        ...['en', 'zh_CN'].map(locale => ({
++          src: `../../_locales/${locale}/messages.json`,
++          dest: `_locales/${locale}`
++        })),
+         {
+           src: '../../icons/*',
+           dest: 'icons'
+@@ -40,7 +45,7 @@ export default defineConfig({
+   environments: {
+     client: {
+       build: {
+-        outDir: resolve(__dirname, 'dist/'),
++        outDir: resolve(__dirname, process.env.BRIDGE_EXTENSION_DIST || 'dist/'),
+         emptyOutDir: false,
+         minify: false,
+         rollupOptions: {
+@@ -57,7 +62,7 @@ export default defineConfig({
+     sw: {
+       consumer: 'client',
+       build: {
+-        outDir: resolve(__dirname, 'dist/'),
++        outDir: resolve(__dirname, process.env.BRIDGE_EXTENSION_DIST || 'dist/'),
+         emptyOutDir: false,
+         minify: false,
+         lib: {

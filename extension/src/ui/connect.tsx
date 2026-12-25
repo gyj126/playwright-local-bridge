@@ -178,6 +178,7 @@ const ConnectApp: React.FC = () => {
     <div className='page'>
       <PageHeader>
         <a className='page-header-link' href='manage.html' target='_blank' rel='noreferrer'>{text('Manage connections', '管理连接')}</a>
+        <a className='page-header-link' href={text('https://github.com/gyj126/playwright-local-bridge/blob/main/PRIVACY.md', 'https://github.com/gyj126/playwright-local-bridge/blob/main/PRIVACY.zh-CN.md')} target='_blank' rel='noreferrer'>{text('Privacy policy', '隐私政策')}</a>
       </PageHeader>
       <div className='card'>
         {approval && <>
@@ -186,7 +187,7 @@ const ConnectApp: React.FC = () => {
             <div>{text('Only approve if you just started the script and the code below matches the one in your terminal.', '请核对终端显示的配对码。只有你刚刚启动脚本，且两边的配对码一致时，才应授权。')}</div>
             <strong style={{ fontSize: 28, lineHeight: '40px', letterSpacing: 5, fontFamily: 'monospace' }}>{approval.code}</strong>
             <div className='warning-banner'>{icons.alert()}<div>
-              {text('Programs with this pairing key can read and control existing and new web pages across all windows of this profile, including signed-in sites. They can reconnect without asking again.', '授权后，持有本机配对凭据的程序可在连接期间读取和操作此配置所有窗口中已打开及新开的普通网页，包括已登录的网站。后续连接无需再次确认。')}
+              {text('Programs with this pairing key can read and control existing and new web pages across all windows of this profile, including signed-in sites. The local program can receive URLs, titles, page contents, screenshots and debugging data. It can reconnect without asking again.', '授权后，持有本机配对凭据的程序可在连接期间读取和操作此配置所有窗口中已打开及新开的普通网页，包括已登录的网站。程序可获取网址、标题、网页内容、截图和调试数据。后续连接无需再次确认。')}
             </div></div>
             <div className='muted'>{text('Connections preserve tab groups and focus by default. Use the extension icon to disconnect or revoke access.', '默认保留标签分组和当前焦点。点击扩展图标可随时断开或撤销授权。')}</div>
           </div>
@@ -204,8 +205,8 @@ const ConnectApp: React.FC = () => {
               <div>
                 Allowing this connection exposes the entire browser to the client,
                 including any signed-in sessions, cookies, and content in other tabs and windows.
-                Once approved, the client may also be able to reconnect later without showing this dialog again,
-                unless you rotate the token on the <a href='manage.html' target='_blank' rel='noreferrer'>{text('Manage connections', '管理连接')}</a> page and then restart the browser.
+                Clients with a valid token can reconnect without this dialog. Only approve a trusted local client.
+                The picker and <a href='manage.html' target='_blank' rel='noreferrer'>{text('Manage connections', '管理连接')}</a> page may load site icons.
               </div>
             </div>
 
@@ -294,13 +295,11 @@ const GroupItem: React.FC<{ group: CandidateGroup, checked: boolean, onClick: ()
 };
 
 const VersionMismatchError: React.FC<{ extensionVersion: string }> = ({ extensionVersion }) => {
-  const readmeUrl = 'https://github.com/microsoft/playwright/blob/main/packages/extension/README.md';
-  const chromeWebStoreUrl = 'https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm';
+  const readmeUrl = 'https://github.com/gyj126/playwright-local-bridge#installation';
   return (
     <div>
       Playwright client trying to connect requires newer extension version (current version: {extensionVersion}).{' '}
-      Update <a href={chromeWebStoreUrl} target='_blank' rel='noopener noreferrer'>Playwright Extension</a> from the Chrome Web Store to the latest version.{' '}
-      See <a href={readmeUrl} target='_blank' rel='noopener noreferrer'>installation instructions</a> for more details.
+      See the <a href={readmeUrl} target='_blank' rel='noopener noreferrer'>Playwright Local Bridge installation instructions</a> to update.
     </div>
   );
 };

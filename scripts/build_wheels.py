@@ -19,12 +19,13 @@ from urllib.request import urlopen
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
+OUT = Path(os.environ.get("BRIDGE_OUT", ROOT / "dist")).resolve()
 LOCK = Path(__file__).with_name("upstream.lock.json")
 PLATFORMS = ("macosx_11_0_universal2", "win_amd64", "win_arm64")
 UPSTREAM = "1.66.0"
 NAME = "playwright-local-bridge"
 NORMALIZED_NAME = NAME.replace("-", "_")
-VERSION = os.environ.get("BRIDGE_VERSION", f"{UPSTREAM}.1")
+VERSION = os.environ.get("BRIDGE_VERSION", f"{UPSTREAM}.2")
 if not re.fullmatch(rf"{re.escape(UPSTREAM)}\.[1-9][0-9]*", VERSION):
     raise ValueError(f"BRIDGE_VERSION must be {UPSTREAM}.N with a positive integer N")
 # Chrome and PyPI share one four-part version. Chrome limits each integer to 16 bits.
@@ -187,7 +188,7 @@ def write_wheel(source: ZipFile, out: ZipFile, platform: str, node: Path | None)
 
 
 def build(platform: str, cache: Path) -> None:
-    destination = ROOT / "dist" / wheel_filename(platform)
+    destination = OUT / wheel_filename(platform)
     destination.parent.mkdir(exist_ok=True)
     data = verified_source(cache, platform)
     with tempfile.TemporaryDirectory(dir=destination.parent) as staging:

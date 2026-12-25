@@ -1,6 +1,7 @@
 // Keep the unpacked directory redistributable independently of the sources.
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 
+const output = process.env.BRIDGE_EXTENSION_DIST || 'dist';
 const read = path => readFileSync(path, 'utf8').trim();
 const notices = new Map();
 function include(name, text) {
@@ -21,6 +22,6 @@ include('GitHub Octicons', read('octicons-license.txt'));
 include('GitHub Primer colors', read('src/ui/colors.css').split('*/')[0].slice(2).trim());
 
 for (const file of ['LICENSE', 'NOTICE'])
-  copyFileSync('../' + file, 'dist/' + file);
+  copyFileSync('../' + file, output + '/' + file);
 const text = [...notices].map(([license, packages]) => packages.join(', ') + '\n\n' + license);
-writeFileSync('dist/THIRD_PARTY_NOTICES.txt', text.join('\n\n------------\n\n') + '\n');
+writeFileSync(output + '/THIRD_PARTY_NOTICES.txt', text.join('\n\n------------\n\n') + '\n');

@@ -16,12 +16,15 @@ from playwright.async_api import async_playwright
 from playwright.local_bridge import platforms
 from playwright.local_bridge.relay import ORIGIN
 from playwright.sync_api import Error, sync_playwright
+from websockets.asyncio.server import serve
 
 pytestmark = pytest.mark.skipif(
     os.getenv("PLAYWRIGHT_BRIDGE_E2E") != "1",
     reason="Set PLAYWRIGHT_BRIDGE_E2E=1 after installing Playwright Chromium",
 )
-EXTENSION = Path(__file__).resolve().parents[1] / "extension" / "dist"
+EXTENSION = Path(os.getenv(
+    "BRIDGE_EXTENSION_DIST", Path(__file__).resolve().parents[1] / "extension" / "dist"
+)).resolve()
 EXTENSION_ARGS = [f"--disable-extensions-except={EXTENSION}", f"--load-extension={EXTENSION}"]
 ALLOW = re.compile(r"Pair and allow|授权并配对", re.I)
 REVOKE = re.compile(r"Revoke and disconnect|撤销授权并断开", re.I)
@@ -67,6 +70,91 @@ def state(manager):
         groups: (await chrome.tabGroups.query({})).map(g => [g.id, g.title, g.color, g.collapsed]),
         tabs: (await chrome.tabs.query({})).map(t => [t.id, t.windowId, t.index, t.groupId, t.active, t.url])
     })""")
+
+
+@pytest.mark.parametrize("version", [2, 3])
+@pytest.mark.parametrize("grouped", [False, True], ids=["default", "group"])
+def test_legacy_picker(tmp_path, url, vault, version, grouped):
+    """The upstream picker grants only the selected tab to an explicitly allowed local client."""
+    async def initial_urls(socket):
+        urls = []
+        if version == 3:
+            await socket.send(json.dumps({"id": 1, "method": "Target.setAutoAttach", "params": {
+                "autoAttach": True, "waitForDebuggerOnStart": False, "flatten": True,
+            }}))
+        async for frame in socket:
+            message = json.loads(frame)
+            if version == 2:
+                if message.get("method") == "chrome.tabs.onCreated":
+                    urls.append(message["params"][0]["url"])
+                if message.get("method") == "extension.initialized":
+                    return urls
+            else:
+                if message.get("method") == "Target.attachedToTarget":
+                    urls.append(message["params"]["targetInfo"]["url"])
+                if message.get("id") == 1:
+                    assert "error" not in message
+                    return urls
+        pytest.fail("Picker connection closed before initialization")
+
+    async def exercise():
+        connected = asyncio.get_running_loop().create_future()
+
+        async def accept(socket):
+            connected.set_result(socket)
+            await socket.wait_closed()
+
+        async with async_playwright() as p, serve(accept, "127.0.0.1", 0, origins=[ORIGIN]) as server:
+            ctx = await p.chromium.launch_persistent_context(
+                tmp_path.resolve(), channel="chromium", headless=False, args=EXTENSION_ARGS,
+            )
+            ctx.set_default_timeout(8000)
+            try:
+                manager = ctx.pages[0]
+                await manager.goto(ORIGIN + "/manage.html")
+                await manager.locator("h1").wait_for()
+                selected, other = await ctx.new_page(), await ctx.new_page()
+                await selected.goto(url + "/picked")
+                await other.goto(url + "/unselected")
+                params = {
+                    "protocolVersion": version,
+                    "mcpRelayUrl": f"ws://127.0.0.1:{server.sockets[0].getsockname()[1]}/picker",
+                    "client": json.dumps({"name": "Picker test"}),
+                }
+                if grouped:
+                    params.update(tabGroup="true", tabGroupTitle="Picker", tabGroupColor="cyan")
+                picker = await ctx.new_page()
+                address = ORIGIN + "/connect.html?" + urlencode(params)
+                await picker.goto(address + "&token=invalid-test-token")
+                await picker.get_by_text("Invalid token provided.", exact=True).wait_for()
+                assert "token=" not in picker.url and not connected.done()
+                await picker.goto(address)
+                await picker.get_by_text("picked", exact=True).click()
+                await picker.get_by_text("1 tab selected.", exact=True).wait_for()
+                assert not connected.done()
+                async with picker.expect_event("close"):
+                    await picker.get_by_role("button", name="Allow", exact=True).click()
+                socket = await asyncio.wait_for(connected, 8)
+                assert await asyncio.wait_for(initial_urls(socket), 8) == [selected.url]
+                if grouped:
+                    await manager.wait_for_function("""async () =>
+                        (await chrome.tabGroups.query({title:'Picker', color:'cyan'})).length === 1""")
+                groups = await manager.evaluate("chrome.tabGroups.query({})")
+                tabs = await manager.evaluate("chrome.tabs.query({})")
+                group_ids = {tab["url"]: tab["groupId"] for tab in tabs}
+                assert len(groups) == int(grouped)
+                assert group_ids[selected.url] == (groups[0]["id"] if grouped else -1)
+                assert group_ids[other.url] == -1
+                await socket.close()
+                await manager.wait_for_function("""async () =>
+                    !(await chrome.runtime.sendMessage({type:'getStatus'})).sessions.length""")
+                assert await selected.title() == "picked"
+                assert await other.title() == "unselected"
+                assert not vault
+            finally:
+                await ctx.close()
+
+    asyncio.run(exercise())
 
 
 def test_pair_reconnect_and_revoke(tmp_path, monkeypatch, url, vault):
