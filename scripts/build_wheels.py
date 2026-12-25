@@ -8,10 +8,12 @@ import filecmp
 import hashlib
 import io
 import json
+import os
 import re
 import subprocess
 import tempfile
 from email.parser import BytesParser
+from email.policy import compat32
 from pathlib import Path
 from urllib.request import urlopen
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -20,12 +22,37 @@ ROOT = Path(__file__).resolve().parents[1]
 LOCK = Path(__file__).with_name("upstream.lock.json")
 PLATFORMS = ("macosx_11_0_universal2", "win_amd64", "win_arm64")
 UPSTREAM = "1.66.0"
-VERSION = UPSTREAM + "+localbridge.1"
+NAME = "playwright-local-bridge"
+NORMALIZED_NAME = NAME.replace("-", "_")
+VERSION = os.environ.get("BRIDGE_VERSION", f"{UPSTREAM}.1")
+if not re.fullmatch(rf"{re.escape(UPSTREAM)}\.[1-9][0-9]*", VERSION):
+    raise ValueError(f"BRIDGE_VERSION must be {UPSTREAM}.N with a positive integer N")
+# Chrome and PyPI share one four-part version. Chrome limits each integer to 16 bits.
+if any(len(part) > 5 or int(part) > 65535 for part in VERSION.split(".")):
+    raise ValueError("Each BRIDGE_VERSION component must be in the range 0 to 65535")
 PROJECT = "https://github.com/gyj126/playwright-local-bridge"
 OLD_INFO = f"playwright-{UPSTREAM}.dist-info/"
-INFO = f"playwright-{VERSION}.dist-info/"
+INFO = f"{NORMALIZED_NAME}-{VERSION}.dist-info/"
 TARGET = "playwright/_impl/browser_type.py"
 NODE = "playwright/driver/node"
+
+
+def wheel_filename(platform: str) -> str:
+    return f"{NORMALIZED_NAME}-{VERSION}-py3-none-{platform}.whl"
+
+
+def version_lines(version: str) -> tuple[bytes, bytes]:
+    numbers = tuple(map(int, version.split(".")))
+    return (f"__version__ = version = '{version}'".encode(),
+            f"__version_tuple__ = version_tuple = {numbers}".encode())
+
+
+def patch_version(data: bytes) -> bytes:
+    for old, new in zip(version_lines(UPSTREAM), version_lines(VERSION)):
+        if data.count(old) != 1:
+            raise ValueError("Unexpected Playwright _repo_version.py format")
+        data = data.replace(old, new)
+    return b"# Version modified for Playwright Local Bridge. Commit ID refers to upstream.\n" + data
 
 
 def verified_source(cache: Path, platform: str) -> bytes:
@@ -72,21 +99,29 @@ def metadata(original: bytes) -> bytes:
     meta = BytesParser().parsebytes(original)
     if meta["Name"] != "playwright" or meta["Version"] != UPSTREAM:
         raise ValueError("Unexpected upstream distribution")
+    classifiers = meta.get_all("Classifier", [])
     for field in ("Author", "Author-email", "Project-URL", "Dynamic", "Classifier"):
         del meta[field]
+    meta.replace_header("Name", NAME)
     meta.replace_header("Version", VERSION)
     meta.replace_header("Summary", "Playwright Local Bridge, an independent Playwright Python build")
+    for classifier in classifiers:
+        if not classifier.startswith("Operating System ::"):
+            meta["Classifier"] = classifier
+    meta["Classifier"] = "Operating System :: MacOS :: MacOS X"
+    meta["Classifier"] = "Operating System :: Microsoft :: Windows"
+    meta["Project-URL"] = f"Homepage, {PROJECT}"
+    meta["Project-URL"] = f"Documentation, {PROJECT}/blob/main/README.md"
     meta["Project-URL"] = f"Source, {PROJECT}"
+    meta["Project-URL"] = f"Issues, {PROJECT}/issues"
+    meta["Project-URL"] = f"Changelog, {PROJECT}/blob/main/CHANGELOG.md"
     meta["Requires-Dist"] = "websockets>=15,<17"
     meta["Requires-Dist"] = "keyring>=25,<27"
     meta["License-File"] = "NOTICE"
-    meta.set_payload(
-        f"Independent modification of Microsoft Playwright Python {UPSTREAM}.\n"
-        "This build adds the extension://chrome?bridge=local connection option.\n"
-        "Install it in a dedicated environment. It replaces the playwright distribution.\n"
-        f"Sources, installation, pairing permissions and rollback: {PROJECT}\n"
-    )
-    return meta.as_bytes()
+    description = Path(__file__).with_name("description.md").read_text(encoding="utf-8")
+    meta.set_payload(description.replace("@UPSTREAM@", UPSTREAM).encode("utf-8"))
+    # Keep URLs intact and emit the Markdown body as raw UTF-8.
+    return meta.as_bytes(policy=compat32.clone(max_line_length=0))
 
 
 def universal_node(intel: ZipFile, cache: Path, staging: Path) -> Path:
@@ -117,6 +152,8 @@ def write_wheel(source: ZipFile, out: ZipFile, platform: str, node: Path | None)
         entry.create_system = 3
         entry.external_attr = (0o100755 if executable else 0o100644) << 16
         out.writestr(entry, data, compress_type=ZIP_DEFLATED, compresslevel=6)
+        if name == INFO + "RECORD":
+            return
         digest = base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=")
         rows.writerow((name, "sha256=" + digest.decode(), len(data)))
 
@@ -128,9 +165,7 @@ def write_wheel(source: ZipFile, out: ZipFile, platform: str, node: Path | None)
         if name == TARGET:
             data = patch_entrypoint(data)
         elif name == "playwright/_repo_version.py":
-            data = data.replace(f"version = '{UPSTREAM}'".encode(), f"version = '{VERSION}'".encode())
-            data = data.replace(b"version_tuple = (1, 66, 0)", b"version_tuple = (1, 66, 0, 'localbridge.1')")
-            data = b"# Version modified for Playwright Local Bridge. Commit ID refers to upstream.\n" + data
+            data = patch_version(data)
         elif name == OLD_INFO + "METADATA":
             data = metadata(data)
         elif name == OLD_INFO + "WHEEL":
@@ -152,7 +187,7 @@ def write_wheel(source: ZipFile, out: ZipFile, platform: str, node: Path | None)
 
 
 def build(platform: str, cache: Path) -> None:
-    destination = ROOT / "dist" / f"playwright-{VERSION}-py3-none-{platform}.whl"
+    destination = ROOT / "dist" / wheel_filename(platform)
     destination.parent.mkdir(exist_ok=True)
     data = verified_source(cache, platform)
     with tempfile.TemporaryDirectory(dir=destination.parent) as staging:

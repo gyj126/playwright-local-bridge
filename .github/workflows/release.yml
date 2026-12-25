@@ -1,0 +1,185 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*.*']
+
+permissions:
+  contents: read
+
+# Serialize releases so two tags cannot race for the latest extension link.
+concurrency:
+  group: production-releases
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.repository == 'gyj126/playwright-local-bridge' && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check tag syntax, upstream and main ancestry
+        id: tag
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+\.[1-9][0-9]*$ ]]
+          git merge-base --is-ancestor HEAD origin/main
+          [[ "$(git rev-parse HEAD)" == "$(git rev-list -n1 "$GITHUB_REF_NAME")" ]]
+          export BRIDGE_VERSION="${GITHUB_REF_NAME#v}"
+          python3 -c 'from scripts.build_wheels import VERSION; print(VERSION)'
+          echo "version=$BRIDGE_VERSION" >> "$GITHUB_OUTPUT"
+
+  verify:
+    needs: validate
+    uses: ./.github/workflows/ci.yml
+    with:
+      version: ${{ needs.validate.outputs.version }}
+
+  pypi:
+    name: Publish verified wheels to PyPI
+    needs: [validate, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: pypi
+      url: https://pypi.org/project/playwright-local-bridge/${{ needs.validate.outputs.version }}/
+    permissions:
+      id-token: write
+    env:
+      VERSION: ${{ needs.validate.outputs.version }}
+    steps:
+      # No checkout, dependency installation or execution of the package in this job.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheels
+          path: wheels
+      - name: Identify missing wheels and reject changed bytes on retries
+        id: files
+        shell: python
+        run: |
+          import hashlib, json, os, shutil
+          from pathlib import Path
+          from urllib.error import HTTPError
+          from urllib.request import urlopen
+
+          version = os.environ["VERSION"]
+          platforms = ("macosx_11_0_universal2", "win_amd64", "win_arm64")
+          expected = {f"playwright_local_bridge-{version}-py3-none-{p}.whl" for p in platforms}
+          files = {p.name: p for p in Path("wheels").iterdir()}
+          if set(files) != expected or any(not p.is_file() or p.is_symlink() for p in files.values()):
+              raise SystemExit("Unexpected build artifact")
+          try:
+              with urlopen(f"https://pypi.org/pypi/playwright-local-bridge/{version}/json", timeout=30) as r:
+                  remote = json.load(r)["urls"]
+          except HTTPError as err:
+              if err.code != 404:
+                  raise
+              remote = []
+          for item in remote:
+              path = files.pop(item["filename"])
+              if item["yanked"] or hashlib.sha256(path.read_bytes()).hexdigest() != item["digests"]["sha256"]:
+                  raise SystemExit(f"Cannot replace published file {path.name}. Use a new version.")
+          Path("upload").mkdir()
+          for path in files.values():
+              shutil.copyfile(path, Path("upload") / path.name)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"count={len(files)}", file=output)
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        if: steps.files.outputs.count != '0'
+        with:
+          packages-dir: upload/
+          attestations: true
+
+  github:
+    name: Publish Chrome extension only
+    needs: [validate, pypi]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.validate.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: extension
+          path: extension
+      - name: Stage or resume a release without replacing any files
+        working-directory: extension
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          zip=playwright-local-bridge-extension.zip
+          test "$(sha256sum "$zip")" = "$(cat SHA256SUMS.txt)"
+          root="https://github.com/$GH_REPO"
+          if ! gh release view "$tag" --json isDraft >/dev/null; then
+            cat > "$RUNNER_TEMP/notes.md" <<EOF
+          Install the [Python package](https://pypi.org/project/playwright-local-bridge/$VERSION/) with \`uv add playwright-local-bridge\` or \`python -m pip install playwright-local-bridge\`. Use an environment without Microsoft's playwright distribution.
+
+          Extract **$zip** and load its folder at \`chrome://extensions/\`. Use \`extension://chrome?bridge=local\` with Playwright Python. Only approve a pairing you initiated. The paired client can access ordinary signed-in tabs in this profile.
+
+          [English guide]($root/blob/$tag/README.md) · [中文安装指南]($root/blob/$tag/README.zh-CN.md) · [Changes]($root/blob/$tag/CHANGELOG.md) · [Build and tests]($root/actions/runs/$GITHUB_RUN_ID)
+          EOF
+            gh release create "$tag" --draft --verify-tag --title "Playwright Local Bridge $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+          metadata=$(gh release view "$tag" --json assets,isDraft)
+          jq -e --arg zip "$zip" 'all(.assets[]; .name == $zip or .name == "SHA256SUMS.txt")' <<<"$metadata" >/dev/null
+          for file in "$zip" SHA256SUMS.txt; do
+            if jq -e --arg f "$file" 'any(.assets[]; .name == $f)' <<<"$metadata" >/dev/null; then
+              digest=$(jq -r --arg f "$file" '.assets[] | select(.name == $f) | .digest' <<<"$metadata")
+              test "$digest" = "sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+            else
+              jq -e '.isDraft' <<<"$metadata" >/dev/null
+              gh release upload "$tag" "$file"
+            fi
+          done
+          if jq -e '.isDraft' <<<"$metadata" >/dev/null; then
+            gh release edit "$tag" --draft=false --prerelease=false --latest
+          fi
+
+  public:
+    name: Check PyPI installations and latest GitHub download
+    needs: [validate, github]
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    env:
+      BRIDGE_VERSION: ${{ needs.validate.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheels
+          path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: extension
+          path: dist
+      - name: Match all public SHA-256 digests and install in new environments
+        run: |
+          python scripts/verify_public.py
+          python -m venv "$RUNNER_TEMP/pip-env"
+          "$RUNNER_TEMP/pip-env/bin/python" -m pip install --no-cache-dir "playwright-local-bridge==$BRIDGE_VERSION"
+          "$RUNNER_TEMP/pip-env/bin/python" -m pip check
+          "$RUNNER_TEMP/pip-env/bin/python" -m playwright.local_bridge doctor
+          "$RUNNER_TEMP/pip-env/bin/python" -m playwright --version
+          python -m pip install uv
+          cd "$RUNNER_TEMP"
+          uv init --bare --python 3.12 bridge-check
+          cd bridge-check
+          uv add "playwright-local-bridge==$BRIDGE_VERSION"
+          uv run python -m playwright.local_bridge doctor
+          uv run --offline python -m playwright --version

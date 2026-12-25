@@ -1,12 +1,12 @@
 # Changelog
 
-## v0.1.0
+## 1.66.0.1
 
-First public release of Playwright Local Bridge. The custom Python distribution is `playwright==1.66.0+localbridge.1`. The Chrome extension is based on Microsoft's extension 0.7.0.
+First PyPI release of Playwright Local Bridge, based on Microsoft Playwright Python 1.66.0 and the Playwright extension 0.7.0. The first three version components track upstream Playwright. The fourth identifies a Local Bridge revision.
 
-- Added the opt-in `extension://chrome?bridge=local` route to the shared Python sync and async connection code. Preserved the upstream driver protocol.
-- Added profile-specific pairing, local credential storage and manual disconnect and revocation controls in English and Chinese.
-- Included existing and newly opened eligible tabs. Preserved the original tab grouping implementation with grouping off by default.
-- Added a macOS universal2 wheel with native Intel and Apple Silicon Node executables and separate Windows x64 and ARM64 wheels, a loadable Chrome ZIP and SHA-256 checksums.
+- Install with `uv add playwright-local-bridge` or `python -m pip install playwright-local-bridge`. The distribution keeps the `playwright` import and CLI. Use `python -m playwright.local_bridge doctor` to check for conflicting installations.
+- Download the [unpacked Chrome extension](https://github.com/gyj126/playwright-local-bridge/releases/latest/download/playwright-local-bridge-extension.zip) and [its checksum](https://github.com/gyj126/playwright-local-bridge/releases/latest/download/SHA256SUMS.txt) from GitHub Releases. Python wheels are distributed through PyPI for macOS Intel and Apple Silicon, Windows x64 and Windows ARM64.
+- Connect with `extension://chrome?bridge=local` in either Python API. Pair once per profile and manage access from the extension. The bridge handles eligible existing and newly opened tabs. Automatic tab grouping is off by default.
+- Release tags trigger builds, cross-platform tests and publishing through GitHub Actions.
 
-Users of the earlier standalone helper can keep the same Chrome extension ID and pairing. Reload the extension from its existing folder if updating it. Install the new wheel in the intended environment, switch to the URI shown above and remove the helper import. The standalone helper is no longer required.
+If you previously installed the official distribution or used a direct wheel URL, follow the [migration instructions](README.md#switching-packages) before installing. Both distributions provide the same Python module and must be kept in separate environments.

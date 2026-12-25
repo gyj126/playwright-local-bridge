@@ -1,28 +1,106 @@
 name: Verify packages
+
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
     inputs:
-      published:
-        description: Install v0.1.0 wheels directly from the public release
-        type: boolean
-        default: false
+      version:
+        type: string
+        required: true
 
 permissions:
   contents: read
 
 jobs:
-  wheel:
+  wheels:
+    name: Build and inspect three wheels
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Resolve version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ -n "$INPUT_VERSION" ]]; then export BRIDGE_VERSION="$INPUT_VERSION"; fi
+          version=$(python -c 'from scripts.build_wheels import VERSION; print(VERSION)')
+          echo "BRIDGE_VERSION=$version" >> "$GITHUB_ENV"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Build from verified upstream files
+        run: |
+          python scripts/build_wheels.py
+          python scripts/package_release.py --check-wheels-only
+          python -m pip install twine==7.0.0
+          python -m twine check --strict dist/*.whl
+          shasum -a 256 dist/*.whl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels
+          path: dist/playwright_local_bridge-*.whl
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  extension:
+    name: Build Chrome extension
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install, check and build
+        working-directory: extension
+        run: |
+          npm ci --ignore-scripts
+          npm run check
+          npm run build
+      - name: Check tab handling, extension ID and archive
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ -n "$INPUT_VERSION" ]]; then export BRIDGE_VERSION="$INPUT_VERSION"; fi
+          node --test tests/profile-tabs.test.mjs
+          python scripts/package_release.py --extension-only
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extension
+          path: |
+            dist/playwright-local-bridge-extension.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  test:
+    needs: wheels
     name: Python · ${{ matrix.os }} · ${{ matrix.arch }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15
+          - os: macos-26
             arch: arm64
             wheel: macosx_11_0_universal2
           - os: macos-15-intel
@@ -34,49 +112,26 @@ jobs:
           - os: windows-11-arm
             arch: arm64
             wheel: win_arm64
+    env:
+      BRIDGE_VERSION: ${{ needs.wheels.outputs.version }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.14'
           architecture: ${{ matrix.arch }}
-      - name: Build from the pinned upstream wheel
-        if: ${{ !inputs.published }}
-        run: python scripts/build_wheels.py --platform ${{ matrix.wheel }}
-      - name: Install the built wheel
-        if: ${{ !inputs.published }}
-        run: python -m pip install "dist/playwright-1.66.0+localbridge.1-py3-none-${{ matrix.wheel }}.whl"
-      - name: Install the published wheel with the README command
-        if: ${{ inputs.published }}
-        run: python -m pip install "https://github.com/gyj126/playwright-local-bridge/releases/download/v0.1.0/playwright-1.66.0%2Blocalbridge.1-py3-none-${{ matrix.wheel }}.whl"
-      - name: Verify installation, driver startup, routing and relay
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheels
+          path: dist
+      - name: Install the exact candidate binary
+        run: python -m pip install "dist/playwright_local_bridge-${{ needs.wheels.outputs.version }}-py3-none-${{ matrix.wheel }}.whl"
+      - name: Verify dependencies, driver, local relay and routing
         run: |
           python -m pip check
-          python -m pip install pytest
           python -m playwright --version
-          python -m playwright.local_bridge --help
+          python -m playwright.local_bridge doctor
+          python -m pip install pytest
           python -m pytest -q tests
-  extension:
-    name: Chrome extension
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '24'
-          package-manager-cache: false
-      - name: Install and build
-        working-directory: extension
-        run: |
-          npm ci --ignore-scripts
-          npm run check
-          npm run build
-      - name: Test tab ownership and package the extension
-        run: |
-          node --test tests/profile-tabs.test.mjs
-          python3 scripts/package_release.py --extension-only

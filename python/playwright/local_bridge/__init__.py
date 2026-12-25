@@ -11,6 +11,7 @@ from urllib.parse import parse_qsl, unquote, urlsplit
 from playwright._impl.errors import Error, TimeoutError as PlaywrightTimeoutError
 
 from . import platforms
+from .installation import check_conflict
 from .relay import ORIGIN, Relay
 
 if TYPE_CHECKING:
@@ -65,6 +66,7 @@ async def connect(browser_type: BrowserType, target: Target, *, timeout: float, 
 
     async def attach() -> Browser:
         nonlocal relay
+        await asyncio.to_thread(check_conflict)
         account = await asyncio.to_thread(platforms.account, target.profile, target.user_data_dir)
         key = await asyncio.to_thread(platforms.load_key, account)
         relay = Relay(account, key)

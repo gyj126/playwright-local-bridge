@@ -2,6 +2,12 @@
 
 This independent fork gives a paired local client broad access to a real Chrome profile. Use a separate Chrome profile for automation when possible. Install only builds you trust, use the unpacked extension from this project and check its ID against the README.
 
+## Verify the installation
+
+Install [`playwright-local-bridge` from PyPI](https://pypi.org/project/playwright-local-bridge/) in a dedicated environment. It shares the `playwright` import and executable with the official Python distribution. Installing both can silently overwrite files. If that happens, rebuild a clean environment with a single distribution. Use `python -m playwright.local_bridge doctor` to check Local Bridge.
+
+Get the [extension ZIP](https://github.com/gyj126/playwright-local-bridge/releases/latest/download/playwright-local-bridge-extension.zip) and [its SHA-256 checksum](https://github.com/gyj126/playwright-local-bridge/releases/latest/download/SHA256SUMS.txt) from the same GitHub release. If the hash differs, stop and check the release before loading the files in Chrome.
+
 ## Grant and revoke access
 
 The first connection displays an eight-digit hexadecimal code in the terminal and the extension. Approve only if you started that exact script and the two codes match. The connection grants control of eligible existing and future tabs in every ordinary window of this profile. That includes reading page contents and performing actions in signed-in sessions. Connecting clients can observe sensitive data. Chrome displays its debugging indicator.

@@ -1,10 +1,12 @@
 """Exercise the installed wheel with no real profile or credential storage."""
 import asyncio
+import re
 from importlib.metadata import version
 from urllib.parse import urlencode
 
 import pytest
 
+from playwright._repo_version import version as module_version
 from playwright.async_api import async_playwright
 from playwright.local_bridge import Target, parse_endpoint, platforms
 from playwright.sync_api import Error, TimeoutError, sync_playwright
@@ -13,7 +15,8 @@ ENDPOINT = "extension://chrome?bridge=local"
 
 
 def test_both_api_entrypoints_and_driver():
-    assert version("playwright") == "1.66.0+localbridge.1"
+    assert version("playwright-local-bridge") == module_version
+    assert re.fullmatch(r"\d+\.\d+\.\d+\.[1-9]\d*", module_version)
     with sync_playwright() as p:
         assert p.chromium.name == "chromium"
         assert p.firefox.name == "firefox"
