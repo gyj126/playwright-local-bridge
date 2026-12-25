@@ -1,0 +1,26 @@
+{
+  "name": "playwright-local-bridge",
+  "version": "0.7.0",
+  "description": "Self-hosted Chrome extension based on Microsoft Playwright 1.66.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "build": "vite build && node bundle-notices.mjs",
+    "check": "tsc -p tsconfig.json && tsc -p tsconfig.ui.json"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.2.0",
+    "@types/node": "20.19.43",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.0.3",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "typescript": "6.0.3",
+    "vite": "8.1.6",
+    "vite-plugin-static-copy": "3.4.0"
+  }
+}

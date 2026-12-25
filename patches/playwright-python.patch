@@ -1,0 +1,22 @@
+--- a/playwright/_impl/browser_type.py
++++ b/playwright/_impl/browser_type.py
+@@ -415,6 +415,19 @@
+         # Python: an undocumented option, available only to implementation callers.
+         max_page_attach_time: Optional[float] = None,
+     ) -> Browser:
++        # Playwright Local Bridge modification. All other URLs use the upstream path.
++        if endpoint_url and endpoint_url.startswith("extension://") and "?" in endpoint_url:
++            from playwright.local_bridge import connect, parse_endpoint
++
++            target = parse_endpoint(endpoint_url)
++            if target is not None:
++                return await connect(
++                    self, target, timeout=TimeoutSettings().timeout(timeout),
++                    slow_mo=slow_mo, headers=headers, is_local=is_local,
++                    no_defaults=no_defaults, artifacts_dir=artifacts_dir,
++                    max_page_attach_time=max_page_attach_time,
++                )
++
+         # Not ported: connectOverCDP() with an options object or with a
+         # ConnectOverCDPTransport (JavaScript only), so there is no transport.
+         # Python: endpoint_url is the string form, and params is the options object,

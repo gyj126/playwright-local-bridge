@@ -1,0 +1,82 @@
+name: Verify packages
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      published:
+        description: Install v0.1.0 wheels directly from the public release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  wheel:
+    name: Python · ${{ matrix.os }} · ${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+            wheel: macosx_11_0_universal2
+          - os: macos-15-intel
+            arch: x64
+            wheel: macosx_11_0_universal2
+          - os: windows-2025
+            arch: x64
+            wheel: win_amd64
+          - os: windows-11-arm
+            arch: arm64
+            wheel: win_arm64
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+          architecture: ${{ matrix.arch }}
+      - name: Build from the pinned upstream wheel
+        if: ${{ !inputs.published }}
+        run: python scripts/build_wheels.py --platform ${{ matrix.wheel }}
+      - name: Install the built wheel
+        if: ${{ !inputs.published }}
+        run: python -m pip install "dist/playwright-1.66.0+localbridge.1-py3-none-${{ matrix.wheel }}.whl"
+      - name: Install the published wheel with the README command
+        if: ${{ inputs.published }}
+        run: python -m pip install "https://github.com/gyj126/playwright-local-bridge/releases/download/v0.1.0/playwright-1.66.0%2Blocalbridge.1-py3-none-${{ matrix.wheel }}.whl"
+      - name: Verify installation, driver startup, routing and relay
+        run: |
+          python -m pip check
+          python -m pip install pytest
+          python -m playwright --version
+          python -m playwright.local_bridge --help
+          python -m pytest -q tests
+  extension:
+    name: Chrome extension
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install and build
+        working-directory: extension
+        run: |
+          npm ci --ignore-scripts
+          npm run check
+          npm run build
+      - name: Test tab ownership and package the extension
+        run: |
+          node --test tests/profile-tabs.test.mjs
+          python3 scripts/package_release.py --extension-only

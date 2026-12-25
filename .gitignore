@@ -1,0 +1,17 @@
+.DS_Store
+.cache/
+.venv/
+node_modules/
+dist/
+__pycache__/
+*.py[cod]
+*.whl
+*.egg-info/
+.pytest_cache/
+.env
+.env.*
+*.pem
+*.key
+*.log
+test-results/
+playwright-report/

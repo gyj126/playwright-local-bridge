@@ -1,0 +1,18 @@
+{
+  "playwright-1.66.0-py3-none-macosx_11_0_arm64.whl": {
+    "sha256": "b54c2f7908be95aa443ff74fd1c0f842ca87b0bef008652c339e5ae27e48bf9d",
+    "url": "https://files.pythonhosted.org/packages/8d/61/7c70264114d9a465261ad6c8d2ec9d57084e9ed102483e0b427c0b51a5ab/playwright-1.66.0-py3-none-macosx_11_0_arm64.whl"
+  },
+  "playwright-1.66.0-py3-none-macosx_11_0_universal2.whl": {
+    "sha256": "48746d5da5a39902c83afb07e0cb800ce056cfcfeccf184f828114202f0e0594",
+    "url": "https://files.pythonhosted.org/packages/36/7e/4eee7678222104cddbc09582ac639675edac6247537554a8356ca52a08e3/playwright-1.66.0-py3-none-macosx_11_0_universal2.whl"
+  },
+  "playwright-1.66.0-py3-none-win_amd64.whl": {
+    "sha256": "7e5dc3ecbe73242f85dc0379dcb18f39938a9ab2463cc960662bd7cd3becaf7d",
+    "url": "https://files.pythonhosted.org/packages/f6/8c/5432c73bf7e2226ec91a2abbe326ac9a626c3191ed9b8eb960f75a110b3b/playwright-1.66.0-py3-none-win_amd64.whl"
+  },
+  "playwright-1.66.0-py3-none-win_arm64.whl": {
+    "sha256": "1a1a3616a0212d5bba360e695d46d26364c1d02c972169cf2efd268dd83e5431",
+    "url": "https://files.pythonhosted.org/packages/e8/6a/b9e28b6b32c1da2afa48fceee664e811de69652920af9e81246de13b6d63/playwright-1.66.0-py3-none-win_arm64.whl"
+  }
+}

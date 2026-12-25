@@ -1,0 +1,2510 @@
+diff --git a/packages/extension/.gitignore b/packages/extension/.gitignore
+index 849ddff..1eae0cf 100644
+--- a/packages/extension/.gitignore
++++ b/packages/extension/.gitignore
+@@ -1 +1,2 @@
+ dist/
++node_modules/
+diff --git a/packages/extension/README.md b/packages/extension/README.md
+index 57cf42d..8b0f927 100644
+--- a/packages/extension/README.md
++++ b/packages/extension/README.md
+@@ -1,3 +1,5 @@
++> **Playwright Local Bridge** · See the [project README](../README.md) or [中文使用说明](../README.zh-CN.md) for this fork. The upstream reference below describes Microsoft's extension and CLI. The store link installs the upstream extension.
++
+ # Playwright Chrome Extension
+ 
+ ## Introduction
+diff --git b/packages/extension/bundle-notices.mjs b/packages/extension/bundle-notices.mjs
+new file mode 100644
+index 0000000..960bb7e
+--- /dev/null
++++ b/packages/extension/bundle-notices.mjs
+@@ -0,0 +1,26 @@
++// Keep the unpacked directory redistributable independently of the sources.
++import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
++
++const read = path => readFileSync(path, 'utf8').trim();
++const notices = new Map();
++function include(name, text) {
++  if (!notices.has(text))
++    notices.set(text, []);
++  notices.get(text).push(name);
++}
++
++for (const name of ['react', 'react-dom', 'scheduler', 'vite', 'rolldown']) {
++  const dir = 'node_modules/' + name;
++  const { version } = JSON.parse(read(dir + '/package.json'));
++  const license = name === 'vite'
++    ? read(dir + '/LICENSE.md').split('# Licenses of bundled dependencies')[0].trim()
++    : read(dir + '/LICENSE');
++  include(name + ' ' + version, license);
++}
++include('GitHub Octicons', read('octicons-license.txt'));
++include('GitHub Primer colors', read('src/ui/colors.css').split('*/')[0].slice(2).trim());
++
++for (const file of ['LICENSE', 'NOTICE'])
++  copyFileSync('../' + file, 'dist/' + file);
++const text = [...notices].map(([license, packages]) => packages.join(', ') + '\n\n' + license);
++writeFileSync('dist/THIRD_PARTY_NOTICES.txt', text.join('\n\n------------\n\n') + '\n');
+diff --git a/packages/extension/icons/icon-128.png b/packages/extension/icons/icon-128.png
+index c4bc8b02508b40cec8a0d73465324a9612744172..9131e9054aeb39815f5932c8196a0694317798a2 100644
+GIT binary patch
+delta 3089
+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
+
+literal 6352
+zcmb7JWmnXV)Bf$U^a7HCASFn5m#lQBba#i+y|jdYAX2h~l%#Y>xrB5}r*tFT`}h6^
+z&ogso=FPmAGv~})6EPZU@_0DUZ~y?nQ&f=A`e)()2^Pjb-Sx_1@Snl3RF;<kQ2%jm
+zTX6~ikVh)Yynf^R<uKbXkaWiDSIG9rDcP<=7cJ}nD>VMe&-7<*EP~0QQ<TZF2fYcC
+z-7#4O%JckcR}+E`cZ!BWPKUzPcZy$LI&iO=&lJqAR`mAjn={aHgS%fU+e_~#x@Bbq
+z+(thUhxxlL=NDsU9B+4Rhc7P%Y!3}(c#KM1EsDXz|6kOViu0inu=;tBqeG&d^Y>-e
+zyPEv64$;N8t5@Htw|oavKfM1-X3m~l`|-KlSi0S_&s^f<!S2%$HIul(txe9Yn*(x{
+zqUg*)Er0M|n43~QWRdd3g$0GH+DNjaW_|lpD~ttjzMohAXifcHuigj0m{Ryv$WlLM
+zzR@#5!*QRYGWdD;pNDxw9aF{q*h3UyhKM0WLpt)|=dbO1^T*nZPaIjztY11~Q|nV1
+zt{*fm)~x7k%p0;rOO2dl^SrJ0j|H=-oo;F}%DTYJ_cmDWG6X7(Mm<o9S{u7-nYqbL
+zr(ari&fBq#K%83@+s9b1sq!6B9`1??{tQ9Ss>cK)*57v>O(C>Pr#51Gt?1w1oSgyZ
+zedR~@)(h_;^n;ic3U<4En>p%V?e!pfb?7B!W!m_c2ES%)$S$j#Pis^j{P`2Tp_~;*
+zJ9e4N%F*$2Bcv`M{4dqIXz8}>yTYjn(FDN1yxDxgJ3u_h7@Q%Qo^q<mXUz?fRsdl;
+zlfaYaB2;Fb;1HaGd+_1s>aqx`dNq53CY4js>CT{=bOAlkx~C2O^GnfL8-s^NA-@d2
+z12s8#X<0Fe$-|GX9H(I01GP_nmHN1}UYpcFW&S_{f+y&@Gf5UJYZCc5Hd)(Yw3Txg
+zjxL#l>bhz8gZD2!Cy;JM%hhlB^VQgyr=IJ2DWle=0DTGPW<lwMT%!AfQI{R1nvLoE
+zspdZ<xi-Vk^k}0W^SMZF#cX@iTwSCS1xNVWAj~cEU+o9*8)qIa9taMXgxbM#+p(JP
+zgy^Hb81mcV&g(t6gW54PlF%EJxEL7NDl0~SE%h@V4D5idm<X347HLy2?kJC)Reod`
+zp8v_0inUh;O3mfI0nH5kQRrKXOhV-g=5r3xs*M`ETU{+bY||s;Utmb$^g;lvOzD|v
+zeX3`AbDXkX*&W%$ubZMn13H07uQ#s7w{)Gu5UNiy#gNHpl^VP!+1x#}0pUUZS+6uu
+z_H7_Q*-U>A58bO#V+f2@_JmB8$^7MeThKdvSR7&RO$-;f)BFiBerbg$JfxA)!{6<-
+z|4w<?AfEQB=}Z4v$O=Ae^-In#06d)pZWUztLEo4uwsrUgXY36|>HBDEGT)u**VQnK
+z=e+{3&E7%)cmZZsvMwnqU^W_l@7CnkY?4tc2Qrjww-w<l)zNZ=()o(PDnAZHa^RBj
+z!C=})=0!d6F?-{^Mi2ntVe=lG*Mdv$PX|U*=m7pPZ?!Boy&^BnhUe?PNl<_ir<O$$
+zNt>ezTV;tjta{IL`(x!G0tq{z9$P5qgosqxaD6STSl7GuM3(OSF4wsxobSb#Rx??j
+z@4I$ZRMM})hnVoEDh1Ikl4$*5JC;$5Sau*7Z#3ki5$|bCQWrZDPYMCVEnPL#;whse
+z)GdtXj}wjT$(I{RZaT}WXM9prXE~bW-ybY{KegnyT>iA{>Rkz$7C0TYh1HYaz=trc
+z@Bw{I9*VfHqDO0}?)P)tXvq{|a!2dzwh@I8;D80En@D2a-ZiLIR+s?yCU2>R=L2)-
+z@p00IstLoLJ`V{416RCrX5de#f)$NG96KDSpXH*A)|F;aQ2o-)Z583wH9fZA<_I?%
+zM(~H^VPSCuP!U-S5ICoO@JfOwyzW$$;q|IMptE9z?R-I-T^mIFE5uT!faPGo?y_=W
+z!KTq&r9WdFA54w~?o%}2r{pFlBOhS2GQoJ^S&5Q7;v;fRBe6_1&NfsZp%~9rrZ3o;
+zcv?MVDXC&+9_BzES$&_PZ#{V8h9#P=uq#|TC=Zf)-+zo@Cj$aHlcBQ4<-kYg?Nx=~
+zS#Kj5NLog~)Wu$TKZ$NEh=hQK7?|41djl?`U8HQ^_2s5VV~iOnYp&@BpDfEL{W@wQ
+z#{{j`6~xOK%blXppGt9gPC0Qw%1e}l-9{G$uLeD~HS}Y4hggFu>5r9d7)6Si8k1-j
+z8esM~5t$MXlEh4(2FSF%3QL1&3nKlc*D^SbJa8Q>3T_@0rm%8{Nmnp61YA0QxCEyo
+z=heOkW}qjq5WSAG&!=U#UB&1Ayq?@t+Te34Zl*V)7_vF;z%FuRov}6Y@{HiSOc4F%
+zy6I~EUM6v*l$tNE(5LaWTzSo0nI1IJFggf3t`<7=qx}H|EH74J#0d9M<WD2DWUH4G
+z%6^lzbow)~g#>J$Q^J<>$etp7f`<$7MI_~2UO=rJHdt1+{eH$ZV7MWTYQ>vpZ&YCo
+zo$l=@8#?D92K~Dow+^vKxC|DKoGvxXIJJEiVVUtHTNVL-d+W`*ObMF1rcm)wmbkk1
+z5|17pA@ksE$bss{8k#o=44UzYTgEL}swd*TH6(u@%Epu*(zt<+o@Aabe!dzY@t3qS
+zUjJq-^yCGa3EBs~4sB84?HF{o)K@x>kp`${q=eQ@luH%@ZOsbc#PRd@86l~5E*L{s
+z=r8>gD@0WBL=O~Eumre|X~_u`#=xMT8AhnAE>3);D~b0<{L7<nmk{2HPa`ik#v)jN
+z&i7hTuIiRNfP+F6;rm6B%jgcS(J#=EM^gj&-IUGI5&x}u%KSkA*M)P8bkr)nL4X9Y
+zj?OVf#o@uTM-anb!+ftl^HoVRv)?dvJd`yqI7SpJpPG-sp2k(Cy})t9E8~NXv2dGO
+zoOlbS&XB6MH^WkEIiE)x4Qa%f%dx=H#BOMx@O446dTeI{pM?9mPd9F(E9zZh>)f}(
+z{Da@1cD86ZODn&jX-F9V`mH%;rMB~hTPt9W9|Y;-7pdbLS9)8u8qQ&KA6M#hDQHj^
+zA0>71c3V7#dFt2HMMGW$0@sl-I5!La9B@gSm>sVR8oX)u+Kv5D+5Gw`=g-rcq*^~U
+zP&xCku$2|W{OMqwICsS+@YyH!q|r8{qg=wCdVbwMpx0r1of88nyvgius`rS9Q(=B|
+zdk33~BUpNvstV(<&+khTXZaI3S`H-PWBv$6wRF!2&bNT+{j)RD&}m!5lTzflFxN*h
+z#2?qm6v1t1C*BPkY^q`iNnXR}OPl^DafqM0FJ#x)KLg#ek8m@}uO)TXywY25h_|Lr
+zYQi<%FqRuus#R3b%Eb2BD4R~1lyZ{t50u-GfJBpP<5pN(@IlqkCT<G<M^=8PCxf>u
+zu)>g6p>gugJs6N+i46Y+5|~uGTCU`R1M_3*{0>eh^f0S=tyUhX)MLWc`oyQ*yC;?u
+zJ#icVk%ebFVS<{0ue^jd$*f;R9LdX(7TI}zG6irWS=KL6gyY?mMI_Z`Z5*~D()~Y2
+zkcpOVrUX?^RZNNX{1ko$rw!J7b2t{w##{J6XijAPE{TU64KO%o!+F;A^{S%zg>H3t
+zeHmL$Yp+KiUP5!xie-BV?unCCD^~Z*>Zp)F-Iabxgsxn0eQHJr_G+2TIXV0oG#kl`
+z=8nka1xa!mgmKPf#S9?hgX3Oc&!7=0;F`VBsilYr2>DENppzbVFr^83PMmATJ@mXN
+zHK30p>`Zm60vd?4ba1lyAO*HVemrXiLV`WS=H(PM`blKACpzR?0zfuTgAHqzYNluo
+zLTtKX2$gc*sSfiy{5gZ%6T;&va?HbD`ITb3W_0??EYE8E*lve#t|501$QWLaqQO#F
+zS`MeH8Af>v?me_)U2;3CpPZpG*-`UHU6?>Wk?s^Ov81rrWeK&{xt@F<$0;sNuwC81
+zo{wiFl<ny6H))nZ#){>;pC6vgAMCnk4P0s?6r8I~F16kslEv$v$^u)7VYel(I`uo7
+zm|ffpj)d2{&mWiWy(}^hQz_Hh^_q8Es)DT7FN9_uYFxWNPKG|uO2C|2Rf0E|dYZ#B
+zkQK{5F0sU9)-Njn>^AjO9Raa)_l1y6^nf=f@2%FWbH%7ca+pt3jpoPm65XCA2?=nG
+zLsvoErdEHRV$Cb#)&Jl$lov)F{Rr~c2%_vno=I-?ar*CAgW$r;FWnqUmORwykuoV7
+z4B^-)yw!$7!g`-nS8ElJ@Bnrzzb3<Ek^<|4*wY9xY)>ZhcmIZu0MM-fp&JMLdE42%
+zi_tx9*>R8tY|3hul^`}oyyT#W%E>^*j~1bPq!guKPcK%25rR*9l9D7C&Fk>tYYULW
+z)9!KXfQ2H0?*os@wykpu`^UzuZ+E$Rw$<75z*b$dj7DvL?|}{nbfIE;6{*t2fNOVO
+zEr**xjL(ZD{nO$#LeCUZ;eJ1{%X6Md-3cdv7yT-C1mL@!Xy$aGN3SD0!YcPAWwoV0
+zaLWqam&R>j6m^%}IcqPqfB5!Ae2tBeNS%8v1;xA5vK7$Y*(_^lg`2$(!Gge}km2jy
+z>BS+qh^XW-epYOdbaVPwB!l*H1;ZNU+{r+Z4{)$&y>XW}YYI=oVIXm(C1`iv_{zdm
+zjgT)v))Cg!FOZRNd>!l%|N7iq%EM}Sxlvo<wU!%EXgeN&dN$U3?)5%t=i0E-V*@v@
+zwN?`PgU}XC!ca#XZMnO2v%nTEa;QzPdqS<p&$vs<I9Gp-wxX&n7Nc!_?hLH;fwW05
+zX_F0UpW%YbE20ch<{jHrhIdo4KxTAe4BS<cksQu~Ofjz>yHsU8du(woI*yd3UP07Q
+ztA9T!DcWl*m{kXU*VsLxpakR&b0?xK0p16*JR%N9^=OdANz3t7oZ)A0d6`(=-=oOg
+zB`@6uEANcAC)E!`yh`WT5k{uC=G1_D``g}=n?tc2C{fCg?xywQjYS#xRO{Z~FsX+z
+znZ$jC>cXEv`Xqg((*;?DR9+u*8vAgG)@foHPJAe-eNly;b*Xi#9v3RUf?87#Gs8u^
+zKb{W6(ChP@9UsubM{=TC8}9@6d&!)G9+9B@hBf!xiM0z$N6W(~oIBe+#~5sFWA8Qw
+zMI9rY!Ku$uO(6Hz8!8*~mDIH*9i5*((tl<LVEu@5H)%NPg~<oT!|}StnZZ93=u5!w
+zR$|THVkSkgByx~2?lG4gKFJH@S(+D1Pi>V6mJ}&KTM$5BSWN6s#BT8M?9OM8MkO#7
+zTNI?tqjV)t*Yg!I#5O^odft+#5@p+*$abS!mB|J!)w`gL4ET(ne*Npt@#>Mm<gl<{
+z;=_U<3ffsoEjRM&TYTm@A%W%h{C|LI)Nm~?Iud3ynpU5SqoeAZ7i)p;hQB;>?>ae{
+z<;pm~0%!|_wo7;Jh-?uRP;sPh`r8~)Jv7%41=~jTSE<fM6I_@i@l!7#Da<$bcb&O6
+z@hfUdZAFN^iQr}%m=ES7%5`|z-Rep?0lRDC30%eowJKPxY`|hAh46)u%cD<VP`k|N
+zS7s#!J&#nupz2-g^W(Tu$8A_HPCP4j6~<4~1@tY&p<_uok1*El3{vYx(^K&!4I`9-
+zD5XlAd~J#2;Uw*?XC(4@NER`>8iOzc{3LK~@GBmr9Q3$8FmQPBNnF)=1brfo!)xBJ
+zY-WGd(-2hOe2w3v`Ok|fW>tqQJra)ktbg!Az!L6DAiANx0`PZ6cx+e}wz(8D_}4rl
+z`ckaPx8ARz^ia)Z{U3MsqLiv};4ce}K9cZns3b~<46dOjHpi%O+F(()b!7rP)bRdH
+zS@biX5Gkx1MP<tj$Q_W&MAiI#9ScOT;tl5Q-)t>ame47<*_x3wr12REvd~$A(rq|e
+zmRp`E0hjH{Nlx|JH=P!r@Jssm245>U<e<M4U)I+~ZN8Z&kE#3Mz*_1U9F6sFX{+_i
+z<9z-uKij|MrJXN(qYpfuD|thJY?2DYY%A-W@}<;tB=f2y*RhnxVsrAire|SdD`K-E
+z$KiWh1~QhEZHmuv?VYl@08a(j{rSPQCIoj<3bUjoE_X2U?Vy=j<CE#utC{wdG?^vg
+z{KAg|d-F`>_jl-07>EJ9GH62cTYQj81bpK<fB?dQ8@w*1biM3gA#Q3Lz*qipv<gdm
+z)Jwwq`r|``pib*2MyI`(nNd2b5x=2}p(TaeY1#Xq5keX~?rh0T+bZ{%9|Qv0bK>Lw
+zDwKggRT`|HrXz$v>_$ZfE@pq_inz@l1)0M8<Cjk&U9)sn*NhU28D&+@>}h=8Ts%JH
+zETDpMhBY=zGZ~YsW68^aMF=e1=yGEIl58VOsN2b0hWvvpao`MN%ho8T1A$ZOiYcGA
+zjs}4_k~MAamO{^3x5XC9b&3Yu54w3-g=7lGF@SWJZUZJ%Lp%?z@LN+H18^m4OBIa8
+zuGP~iS`wLe4_K68i`T)2M@!!Z_?}r2&6Kx(y~MCx#;4sTrvAF=I{f{Rq!;OyzI}xa
+zfltT0eDu~d63u)?K$zQ9hp*KmcgccE-|<0bLzoGg=ub-nLC-oDKUsr9tjrD(RYenW
+z_a5<tslTr(tou-)Rl|MW#N{e^+nlU1_00F5cH)fna}<E~^Kn7X#PI|R1}wkHGoR#K
+zA*?!erTy=5GL-BP&z+BarJG)g2zI*dQ1|DAy70Gr6Dd{h%)cfiPcK^<e|bu_@?_7I
+zlo%RG%b?IZgHmj>?~|Fte~-)~^^NE84%lK=&9;k!q=-5-ZqurSgU*bx&AIzm)P4nq
+zi1&JWf89+T&VuQqk7Z;>@jeWOBWjbG3xm!i272g23QXifMFc17)*ElrXa>8xFnN;<
+ze>b^IQfkE-k=u(nXpW=VNkj&4REQiA)oQwzvE~y8>Vrc9J9Yc$EP5G15r4~~G9^|<
+zrgnLGYk&WqUleFQzqJFb!0<wp9dnAek<ut$>A_n<rt=<k<d_uUi&9Ev9A^6r`+RNn
+z6;440ECe><&C+KXhrbb10xoe2L`wdOk@2c7h*uNlp41X2mT!0OeSS8zC-%fYrFVRM
+zrM=r?n$qU_$9T3*p_G0k5d$kCN#m{PA0B+ttHQ&7S1t@awbr)5Nu{UkrORiXNAVj5
+z_<WqZ99~{t1EH_>eL(kk*@NdGcw+O=^bb#M608lDq~@Wts#rSuxKP-Se#bZ#@eXd!
+z^Djm%G^L{c3<a0P{O8YljW#0LxcG27<AXtl)yM5uMDrUw&*PnfwM|U2Pk$PmH5L{a
+z(wC#VYvQ+Jq|4%96emH?;fv2--aujKO*t{9#d&mkp8n*RM~+7c<R3p}hqWfRs@MS0
+z>D_z1nM;Z;CrPa9Ije$0w-=V<BfY!|A~_MvDam%&VTlxAnIJ$E+aA>48<j;SWcA>0
+z(ERSuk?fo(ze;+2tTXeWh=M1Dy5l3g2Dij+;zuSVEpDlk@!j(Dwd}8`15G%?w-VDk
+z4)DX<bGHK?Fq#gg1%<9w!10cV=)0E*H`9ID=8H@2W)GFsuQb_f=m&X7joXMjz~=Jj
+zZX{E!%?kqtzb^_b@vYh)#MUFc7^-YrX<oULGQ)x%w4><!o_7w9cWCPm_xn|gt24PF
+zze!tB0Ds^$lk?ug#g~$odq#hi6D9NlpK`0*lxDK*jmgE>q*3#I_H2L@HH_M@Jx<kW
+zkZ!0e3s;QehufdG4T#0H&o#MdBgOm^NcBE|0a(w#k2u8=E}+R-RU!Z{#J*?z@jW!v
+zJ)X8;a68OLD)XubKTfW>uu1;hFSuiEhSJ%N)+Ve>2?XSxCPcrZ#muoq{*o8vEQTU*
+zIK}cZ<$O;S%!>On($OTCRLy|e9foC2@!{ciS4MUkUsV0}Bw`|!RWBP1{ST<@UY{S6
+zZ)yt}Q|(}Jh>#{Q=k1PX!N^obF<HJf%TeWppPQ~3xSn%Zt~zbr3<wE2f4}0{R`K}F
+z3IJ~w-;R3z+-oE^<};)qb2h;BH+;btV4@`y8>szGLSa$FmfRDoSlq;y%Z==+sfci0
+z=k@u{9hY0(19s!z)lyx!1({w&n=F11xuwk_vIUyY;2W=ul(5v2K|0;$*5F49fHT<h
+zk`(D6sjuhCGCU`=J6#YWSnt<5C+RF7{kzz*a%7YF5E&anQlO}BC6#T|tMb@QG-<A5
+z>GaT6w)FOK_rd&O{f<{wIdjUXE6nKRwtbq=a*V$ce<zyP-JucN7Js=Y8{I|}!166O
+zAKt)~zcoE9H#2nOv0ocnYRavCgQ@^eB&c@8ua0TaRKq@@oMs#Hyf(<5Q~h6ww-1H(
+YPCb7`nIeYq--`lJlvR_dlrj(dA8R!e5C8xG
+
+diff --git a/packages/extension/icons/icon-16.png b/packages/extension/icons/icon-16.png
+index 0bab712125a753153c1602825f07aa3aba81f7a4..a42f077edaf819ed8ec923fe07096e01a72b8684 100644
+GIT binary patch
+delta 453
+zcmV;$0XqJ>1l|LXBYy#<Nkl<Zc$}S+O(;ZB0EO@V{l%;>!;qg0V_uUcnrSeYh-t=@
+zvLVVAQ#KY>*6JlT7F<~g*;y(UWGieaKjm*HHkL={@$_a=GPl0E_nhx6uMpoy31v(r
+zl(CdhM*aaEQ@D@PlFlhDY5bF%Jyx4jrW#D4D4J8IP@4uVwSQ?4#4|LGlEes{cOmTP
+zxH3zqfdQ!o22egVjn;=<gs-<?v}eK04KsFh=zix?sEz$nZS03{b_Q)v+ctrnMU;(A
+zqO@z+hIeL8PnR2Rh1Sp~wT3>B$oU$=M=J;)t|0cZl?O9+bR3^sq17j)R-XiEKU+m`
+zW5K?A;#pLTPJh_&&Ws%$$LCgPb-hxn>&4Rg9!}pMar}6TgOjsgVMm89H{1%Xwp(ho
+z-Pqng!rjL^Zr)yTb^rV;?C8+thFhW6B&1%G0O`40M(gH0oOdDY=(sW|^y*HjS9gLW
+zFDyhh=HR>wVMoW6Num2YEZyG$Qr?q>$4tU`7s8H?D?YP?UKKa>$~cOmD*pAU3|}l~
+v_+t1cxx61~c%!D_jar5`D*u4a&v*U=luf57bc96u00000NkvXXu0mjflSSJ+
+
+delta 547
+zcmV+;0^I%H1G@x}BYyw}VoOIv0RI600RN!9r;`8x0q{vgK~y-6)so9=Q&AAczd7gT
+zzN~49X~oirZPKPtbR)PBk*osQ6pHvnx~l#Uu5>5vgd!sD#D!20RJ7_s!G%Fhg;rAR
+z15BY}BoejF>z;e>85fmMp>Zn?%x31}$H&YE{P#tj7Rl+cCx0x$0mqV=;#9HPNhfw1
+zULQZ17TVAHEp@O~_sYqeqxaLd(}O!Y$Ye6ctv${S5Y<U=pTX3<<a*hQhd!Cxg>Kws
+ztIJvk@EL#$;O)YRxeG?6w^xL^b{?!<ga8v^Ww!?*h^-*{GBnhP(#?U09U%aT-wg&H
+z0DvgY%qSo9MSp<2I*B_BR#hW_)=bLWJjPOc(iED6_=+{>5&L3s%R9}rZ?LT8V-2=;
+zv7Xe-CTVB@2m@{UzL%7iAxOZ&{zik=?Nw%MbOn*;ZNQc9_EjeFV+%|#UUdgc0N@1C
+zg4^sVnA-ioOd*I)W3Vw!guD4u`6d8J0H~A}YpIcRYkydBmcWU_6=Uzi#83Fr>qigI
+zJKtj0ux7Wg&pSW_UmE&M`CfUm4FG^=AD7?6hDJ+CsZ$Xx^t(P4R1M`2Fl-IcS?c$W
+z5WxiK-2BA*Li>%K0y37Hm{iA0mk{^jPRy22as_qc^1@X9=^r`h1OR|kE*Eu`eG~v1
+lX6yCp>>TXI-}L{cegPiHz@Uarj;R0u002ovPDHLkV1icq4Nd?6
+
+diff --git a/packages/extension/icons/icon-32.png b/packages/extension/icons/icon-32.png
+index 1f9a8ccb89bdbccd6bdc1c7f945f72eed9b94017..f0ab02d1f2b167ec1116b27efeb5e35c82129d6a 100644
+GIT binary patch
+delta 955
+zcmV;s14R7l3D5_SBYy*zNkl<Zc$~eLPiP!f9LL{%-g^Uj=pS}=^QXJnCX=jxNOtRH
+zvoFau|GL?%#cHdd*dDr(-b$&UD5N5Yr|3arQ=(#1%cvJo6j2a+D}q%T1@$0ktAf<h
+z!yY1h<u_*5**7!UmNpysz%cLo{d^znCBs<6pOL9@BU8;8nSZLfO~}EccEW~jBU5#Z
+zOto%gs<=bcH=Oq7;{$UwV_<IG7?{HrLGD__c%^0xRL~}xFTwjOHt(;j^Zp9j1a1BQ
+zb8vgs;r1-rjI%Lb=G-pVxm`w^p-s+sUpdG7%Fx+%cphD^zX<F3ry;ZZ1Lv)v4t2>v
+zu83TY@!oxk_kZq#pZIepasRLHH?S`(L)=q=o{NIA)bTsW8Io0u_s%HZI|D!Wt-XW6
+z-`;Ct=h3I2=c1sj-X~{BRx!SNTJhb}@H6=HDzaCcCQ?hMU=CKHXLTq;S-nrrki23%
+zJ*{|p8h(0~7O>~a`2g8pR?+9YjE-lIWBX%=areYQ7k_%DcXURXur4|E9ol9hJ*7l?
+z3QhFQVCeD+@>kz=$^P(G<N0RscgRJ~z)pHfG0`)rM9(C2vfrFW;rDYcJ05)!)_e{3
+zezw?n7X@V~OC9eWxxzMRn~Bt<5~)e(<SxB|;vcInJ05ww@&2yi2N6FukM!a*u-{y8
+zp=WwWXMbLfI$ob#VH>o~L~25b)C6=M_;v}Sf1Y*O>0Th1*$nD<eR4(Q6cfq4N+kEf
+zBQf+4j-PrBOII&q`Nk!em(G8Hg~hjT3F>%#a*>nV{w>;OB3V)*S%Sx>Uww`GKiCq;
+z?cbtpCU%vS*j0kZ#qWOFvI~&gzeU?jbdM|1J%0|5p{XNSKKBtm{OfysT>sJK>=$2R
+z#rfoxppMrk7dgr8-=b|MyT_F59)r&K<ySFtZN<fU_)y@y71Z(i<ci2CCcDOz>>7hk
+zY3&u1ubpwR4jc-cw}LuepIi|+#boEGlAWW_nOIvy<?m&e_<@6g^HxyD>ys-YM;A~^
+zc7H19sLx+O_4;X-Z6mXR^HxyD>ys-Yr<m+0=43|^I@=3n44pZFWbKK-+08;-a*!(`
+zlVdVb<T6pL%R~`vhBp8EV3COtM<zzlW}L=<#WG&7WxTL1;{~({+G_qvGOa?*v<hew
+z;a^9lHC!{T;dRp*#uh>D@bShaVtLz)<un~Lmam(!Jnj(n4d><`r`koh8O!I)SYF*G
+d<cRz{{}<9dkr5xwR0{wA002ovPDHLkV1isL@9h8p
+
+delta 1239
+zcmV;|1StE^2kHrsBYyw}VoOIv0RI600RN!9r;`8x1fNMnK~z|U?UqYyRAm&$|L6Pe
+zV;-G$3Y4~yM`??V7GjhbV;Y-MpcO<!Xwij&LV`v%8WY^IFeVz~Qc@vqBoQ<X8VJN7
+zp_&*2v{3qPDNqZv!nC2bGo8+Te8)vQ)7RKKkhrmDch5bK-+%dk=exPUf-Ttp-6++B
+zyt21ERP|e@)TrNFq?fktYPB8(K%|;rK6UF0C+4n*MV#j%_pDI<(I+=N3P4H<tlL<f
+zF}$U%ag3vRi2_70y!uaen*Z%T-fZYk6(A)AUN=WSk+4@z^)WMIqgEvk4&BZFvglgj
+zktYt6T`1H3ZGX*q73kQuE#UXMo4{gkixzol|GJ(z<Ao$-EDuHiG!k%~83PlYG67l&
+za3PpKYO1<&3IH?!DBQd`{gfZ=#0ZeU2!Jp%(!j`6u)PWr1jb#@{QIVPbpY@KC}E&v
+z`iLB#+M9?60H2$-*x|5Gf&)+p%q*&y;V`2+JvKS1CVwnVnIR?ZbjNlQIr=!joaTaW
+zP6JqEg>H|)HxvX1lO{03QVJaz;{dv$-SeL*{*WB81mF*%o4N<aWOx+-Xy&}f9~<+H
+zG$#fDfV#Rmr^l5EDnX<i(EUM{=OQG#9cIK_g+6l}z_y(1k;;~@M|QOCiEg=m!u&Na
+zC^T}VE`K1jiM?hHlS1Fj?gVb=-qM|rGI0xzNA!#F;|ha*))l>wrSrJ}RK8+{%Zy>2
+zCslD>!x^=n9#fHn!{x1+tXOEC3HgWg)9Ra*$JJLWhxy0sb}&NmJcg*73X}l2q2#d`
+zi2(rcv8rI9I+de7Q_KPw-vb4eR8wXKE0FG)kbggD`{eH44%*jSjeheIE@pPcV->q6
+zlLEA!|Gur>rnaOV0I(oMG`Z50<OWMmVgbt;_#8Sn<DK61R1_YsL1=5Kx>}zU003$%
+z|1m)rn^`ypar(Vz#@U#T#MyaA7IpbT**yk%?vs>`W@r#{HWU$7aHd@{K0Y0u1wHlQ
+z@qcAmO@{Pt&X;O=+^3T`TU>i)>l;M{yR4kZszJ@t0l@WJ0j(?deb3e0zs&2|i}eR-
+zVc}}m;CBXKa1g-E``Blg*xUbYzda3bCehjruReb?7&{(-S^)qWsD+7FM;zDe^v7`U
+znLCMC&CtTar*FHlul2&3^6dpe6P3)UWPgbgvGraPa>v$BHlla0?X0hvrO+(R06bf<
+zbAL@>^pFRf8}}(@4A>U-m)=HHsA&~6k9I44Y5K>CsFzqh21Pp|`Q^zV{-vq;N;wYA
+z-eNh^0RVkB+8Zt{ThmvpV|A9`B>)5w!Bq@XXsR(dIt`qp$TS1SD+JyR!gdH0O@Dbk
+z=(_Y`=s^EavR+960N~G?9W8AIt519v^>#ZDArLw*E2FM<Fi`9iJ+PHhMm*LNFrayo
+zeu4*t5SyB->O23bPs)EpYbtiU#)fkwy0I&2yVg<wNXrQz@ePQZi*^wbdm0a1zC2gG
+zlmP%>ZN-jKFdudbhrD*teZ!yQjZm^g7Qiu#%G-R$+kh)eK5ee8y*Xd4hXMeA>gsCQ
+z@j$I-s0u-%K!J4v+M)P|=JO|if7rSUwqXCc{SETq<=r_b;kW<*002ovPDHLkV1j%J
+BO>h7J
+
+diff --git a/packages/extension/icons/icon-48.png b/packages/extension/icons/icon-48.png
+index ac23ef078c22f1406d205fcc5e689713a4d0eb4b..91bb9a430eb2c399738348982613fa6d139d7988 100644
+GIT binary patch
+delta 1227
+zcmV;+1T_2m58eroBYy;?Nkl<Zc%0puTWDK#9LM*5j_0s3p^THuR-L^h&3dt}&83%R
+zwQZU-#W5zvhay9mg+^r$(_vNSl(E^);dE=esO;uC@gWmBy856Z3WIe{Hz9%ycBupB
+z#zB0D@ReVep8V6E^FK*!O=92!;eUR=?}d<;{Ig=k|NSMn!hee33P%N3I4-!t3BeUs
+z1y>l$gqre*r#zK^6WlJi!ZE=WPA+3$Gm@zc_T0kP^hSi5UR9{+MUg;RBH4zI7C~Sm
+zq9)-(5uql8B1iv|5S<~r=nSc%GlU|CGA{m3h|XY4bOuo(#4^J>f{N$}CPhaOB?4tt
+zm;yaf(b0nvBY*vc7OQ*WVs#Hnj5t#ukPxc_Frw`F0aSePKAaanLFLqkSQCvJ&gKhg
+zk~Vpe7kQfOB-jF~(V%_bYpA>N*&@~*-m_%kNlVXzyg7Snx<FL`daUwqL;dv$G~76=
+z%fnmyb@y_CG>r7gn=%;fG6lM!hjsT(Jbv@6A>|`Ox_^7QKpH#`%3!pcE>PJGJ=X5o
+zg~po`hEz`M*WJqn(%^Ye2BTf3Ko|5Vd*(T8ymf|4?RTTF?S2_6eOq)j^q^VVp<Oe5
+z%3!3EE>O`0Bb?_(&~*FLtf>9^1FS#%I&8aM#G3x?DBIRQ2fe2=dPXzZ>XA1un^xeV
+zicT0I*MA1laB&pPw@?44kSBTbvZV_=)(IXPCP(0zJ+0ArWgOPQ0W{8xWt`^&Y0PO|
+z8P7N;PqSQ1fhWPEc5)cr*;5)%%#1#GR@DXTzz)<+jbuE}2HK%r(jYC;WS^6#S+1-L
+z)J?t%-)|>1HeNouXl9kC54OP_s2+a<^<N&Gn}6}%Iz9)zr!#s+Gc>z!pJrGO^31-#
+z`VR1@KYswNcTQ+DT|UB{&j-?EJ;>8+C+h+Y=MSLm&T)<AAC|rVX|f&-ITd(xGxS*P
+z2%xI<Sp>g2il=}7T;r*0C+5zV64GQn$dk?~gHb+i0dL<6xITLqfBlVuLK!FvzrZ7Y
+zEPrJB+nIugpNF#OW#ksPbnVxI2cL(sm=xHAg>2usui(Mwp)7hC(*?>mK@b1dK@9Cb
+zh9kdxgOC2aq%k)8J>DGtcu65m)`L9Bn=%;X(+WuC?cm{_dI#NiV;b#09pcXC18K4z
+z<Y~5(F0ig0JUkcPM&OTQ8h$EZvXd*M$$xr~r`Zlupbb2{7xp4}Z(L*Z)%Upb`9PYi
+z2YH(9qzkNV0}tQyUWD$AX>?pY$eqsz(quiz(`<(+&<Y+c({G{o{+LF`kHg&gd>~EM
+zgFMZ4(gp0Ts$_445p{=NLf`#Sji!^Y7|!MkX|f*VX|kiT1rogBl~sN;pLrEsKYtIy
+zcWwx)8#<S~0BMpod5{-*n(QQ)0xfaL-hvV%{nMgkYl%v>7L*uKrhre8Y`&yq^Pxnb
+zteH2MlGPWJtUi<onHL-n3V7|3)vHQYFNz$>sDJG$Tf7n3;zg0eziyQ+o~Uf`ph)3g
+zvoa+jvc;noLEw2POLiCCS_#E%mqZnJOjg`US#hI4BvTo3`>Vl%B8sfIqq5?T%ZfW8
+pD{gfe1FI>Ic*-;XKYNtQ>mRCnkMpf{hqnL#002ovPDHLkV1l)5ShfHF
+
+delta 2030
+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
+M07*qoM6N<$f|%yhxBvhE
+
+diff --git a/packages/extension/manifest.json b/packages/extension/manifest.json
+index 39b0332..b6f6b4a 100644
+--- a/packages/extension/manifest.json
++++ b/packages/extension/manifest.json
+@@ -1,24 +1,21 @@
+ {
+   "manifest_version": 3,
+-  "name": "Playwright Extension",
++  "name": "Playwright Local Bridge",
+   "version": "0.7.0",
+-  "description": "Connect your browser to AI agents through Playwright MCP server and CLI. Enables AI-driven web testing, debugging, and automation.",
++  "description": "Pair a local Playwright script with this Chrome profile. Manage connections and revoke access from the extension.",
++  "incognito": "not_allowed",
+   "permissions": [
+     "debugger",
+-    "activeTab",
+     "tabs",
+     "tabGroups",
+     "storage"
+   ],
+-  "host_permissions": [
+-    "<all_urls>"
+-  ],
+   "background": {
+     "service_worker": "lib/background.mjs",
+     "type": "module"
+   },
+   "action": {
+-    "default_title": "Playwright Extension",
++    "default_title": "Playwright Local Bridge",
+     "default_icon": {
+       "16": "icons/icon-16.png",
+       "32": "icons/icon-32.png",
+@@ -32,5 +29,5 @@
+     "48": "icons/icon-48.png",
+     "128": "icons/icon-128.png"
+   },
+-  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwRsUUO4mmbCi4JpmrIoIw31iVW9+xUJRZ6nSzya17PQkaUPDxe1IpgM+vpd/xB6mJWlJSyE1Lj95c0sbomGfVY1M0zUeKbaRVcAb+/a6m59gNR+ubFlmTX0nK9/8fE2FpRB9D+4N5jyeIPQuASW/0oswI2/ijK7hH5NTRX8gWc/ROMSgUj7rKhTAgBrICt/NsStgDPsxRTPPJnhJ/ViJtM1P5KsSYswE987DPoFnpmkFpq8g1ae0eYbQfXy55ieaacC4QWyJPj3daU2kMfBQw7MXnnk0H/WDxouMOIHnd8MlQxpEMqAihj7KpuONH+MUhuj9HEQo4df6bSaIuQ0b4QIDAQAB"
++  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyNqVtMYlUoWejya4aIUJr/peHoeDPSusV+BhZ6jivnyZFmYU3S866IJBGfRXjzT3qCkeGZSaP1Zd+FGe7Zb2eV+vVSuHtlSWHVXgJpc7BU8zArdtZP5jUPFv4qYUrvbsVZlC38y63n9g635wC7fiD3ElYp2irIse+qsq+ZA4zqT+4xHskS4Dkkelp61HU+wPVQGjLEIX9cy+jvY3mIq6YExhxuYiphMpxhRZv9fBjirJ5LDvlhV5H6dT46tlgDB6Uar6QbhP0M0rKUq1JUzPv/jE3FV1CobGVIJTa4SxpDT8jwmFeLau+11FmCarXoDle+SxKhQptiEwvK94mtM/lQIDAQAB"
+ }
+diff --git b/packages/extension/octicons-license.txt b/packages/extension/octicons-license.txt
+new file mode 100644
+index 0000000..aa1fa80
+--- /dev/null
++++ b/packages/extension/octicons-license.txt
+@@ -0,0 +1,21 @@
++MIT License
++
++Copyright (c) 2026 GitHub Inc.
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git b/packages/extension/package-lock.json b/packages/extension/package-lock.json
+new file mode 100644
+index 0000000..21234db
+--- /dev/null
++++ b/packages/extension/package-lock.json
+@@ -0,0 +1,1299 @@
++{
++  "name": "playwright-local-bridge",
++  "version": "0.7.0",
++  "lockfileVersion": 3,
++  "requires": true,
++  "packages": {
++    "": {
++      "name": "playwright-local-bridge",
++      "version": "0.7.0",
++      "license": "Apache-2.0",
++      "devDependencies": {
++        "@types/chrome": "0.2.0",
++        "@types/node": "20.19.43",
++        "@types/react": "19.2.17",
++        "@types/react-dom": "19.2.3",
++        "@vitejs/plugin-react": "6.0.3",
++        "react": "19.2.7",
++        "react-dom": "19.2.7",
++        "typescript": "6.0.3",
++        "vite": "8.1.6",
++        "vite-plugin-static-copy": "3.4.0"
++      },
++      "engines": {
++        "node": "^20.19.0 || >=22.12.0"
++      }
++    },
++    "node_modules/@emnapi/core": {
++      "version": "1.11.1",
++      "resolved": "https://registry.npmjs.org/@emnapi/core/-/core-1.11.1.tgz",
++      "integrity": "sha512-RSvbQmHzdKzNsLYa/wHrbc3KN4sYLKAdPZxqiM2HATqv/SBk2/ENSHpvXGaLOMcsAyz0poEGqkmmKYG3OWiJEQ==",
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "dependencies": {
++        "@emnapi/wasi-threads": "1.2.2",
++        "tslib": "^2.4.0"
++      }
++    },
++    "node_modules/@emnapi/runtime": {
++      "version": "1.11.1",
++      "resolved": "https://registry.npmjs.org/@emnapi/runtime/-/runtime-1.11.1.tgz",
++      "integrity": "sha512-vgj7R3y3Wgx24IQaGPA/R6YFXLHVMOZ0uVEyIQPaWs+rd1AzfEMXlAC22FYwO1XkKR6NPsq7mUandH8oIRdZFw==",
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "dependencies": {
++        "tslib": "^2.4.0"
++      }
++    },
++    "node_modules/@emnapi/wasi-threads": {
++      "version": "1.2.2",
++      "resolved": "https://registry.npmjs.org/@emnapi/wasi-threads/-/wasi-threads-1.2.2.tgz",
++      "integrity": "sha512-c95qOXkHdydNKhscBTebqEC1CVAZpyqOfVfBzQ1qgzyl3gfeldUjIggDbIZgDKsHLgnsM+igH7TJ/eAasaVuMA==",
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "dependencies": {
++        "tslib": "^2.4.0"
++      }
++    },
++    "node_modules/@napi-rs/wasm-runtime": {
++      "version": "1.1.6",
++      "resolved": "https://registry.npmjs.org/@napi-rs/wasm-runtime/-/wasm-runtime-1.1.6.tgz",
++      "integrity": "sha512-ZLv/JdUfkvOy9eCnnBaGfiO+XimbjebAeO+MRQqD/B+FR1tnRN0tpKSJHRbE8sFfS6aqsXZ67TQjfwfsxULVbg==",
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "dependencies": {
++        "@tybys/wasm-util": "^0.10.3"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/Brooooooklyn"
++      },
++      "peerDependencies": {
++        "@emnapi/core": "^1.7.1",
++        "@emnapi/runtime": "^1.7.1"
++      }
++    },
++    "node_modules/@oxc-project/types": {
++      "version": "0.139.0",
++      "resolved": "https://registry.npmjs.org/@oxc-project/types/-/types-0.139.0.tgz",
++      "integrity": "sha512-r9gHphtCs+1M7J0pw6Sn/hh/Wpa/iQrOOkrNAlVLF/gHq+/CJmHIWKKUUhdWjcD6CIa8idarspCsASiXCXvFUw==",
++      "dev": true,
++      "license": "MIT",
++      "funding": {
++        "url": "https://github.com/sponsors/Boshen"
++      }
++    },
++    "node_modules/@rolldown/binding-android-arm64": {
++      "version": "1.1.8",
++      "resolved": "https://registry.npmjs.org/@rolldown/binding-android-arm64/-/binding-android-arm64-1.1.8.tgz",
++      "integrity": "sha512-yBy+BGoNYRh7qdsPTT8fj9nSrwEB/2LkIY9s0s9/PCsTNbrmJi0G0jS3PKJQ5NEbjnjbzkHqT7SN1ubuAykZ9w==",
++      "cpu": [
++        "arm64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "android"
++      ],
++      "engines": {
++        "node": "^20.19.0 || >=22.12.0"
++      }
++    },
++    "node_modules/@rolldown/binding-darwin-arm64": {
++      "version": "1.1.8",
++      "resolved": "https://registry.npmjs.org/@rolldown/binding-darwin-arm64/-/binding-darwin-arm64-1.1.8.tgz",
++      "integrity": "sha512-U/K7P+QWIVDhPKZwky0hZU3tSDZ8CW9BQp96ebyc8A9R5WumAgJxnNAm/85HmYNBmdoCpliRrL90nk61lBE/UQ==",
++      "cpu": [
++        "arm64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "darwin"
++      ],
++      "engines": {
++        "node": "^20.19.0 || >=22.12.0"
++      }
++    },
++    "node_modules/@rolldown/binding-darwin-x64": {
++      "version": "1.1.8",
++      "resolved": "https://registry.npmjs.org/@rolldown/binding-darwin-x64/-/binding-darwin-x64-1.1.8.tgz",
++      "integrity": "sha512-JBU0CYfyaKsTCJeTGVutZIY97nK+NqOXV534xiSiJI4Q60ZbxY8ouSb108pK9VRZXgIRg2g06dj5l8dHMXCtuw==",
++      "cpu": [
++        "x64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "darwin"
++      ],
++      "engines": {
++        "node": "^20.19.0 || >=22.12.0"
++      }
++    },
++    "node_modules/@rolldown/binding-freebsd-x64": {
++      "version": "1.1.8",
++      "resolved": "https://registry.npmjs.org/@rolldown/binding-freebsd-x64/-/binding-freebsd-x64-1.1.8.tgz",
++      "integrity": "sha512-pZGUfncYS01m4QVGsZn686UDTAVvG+McN/l7y6NXYU7o1AG+yelH0aQmwD2ahNT7fJUQ9OOLNxKI4AUXTV+stw==",
++      "cpu": [
++        "x64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "freebsd"
++      ],
++      "engines": {
++        "node": "^20.19.0 || >=22.12.0"
++      }
++    },
++    "node_modules/@rolldown/binding-linux-arm-gnueabihf": {
++      "version": "1.1.8",
++      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm-gnueabihf/-/binding-linux-arm-gnueabihf-1.1.8.tgz",
++      "integrity": "sha512-VXquzD6435ouqkDS6WaB5pMfMKNR6X/hW5d5VcImYrPKU26QGo8pa27+WBpT+qVCxLLOuNekevcIClz4fFY/Qg==",
++      "cpu": [
++        "arm"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": "^20.19.0 || >=22.12.0"
++      }
++    },
++    "node_modules/@rolldown/binding-linux-arm64-gnu": {
++      "version": "1.1.8",
++      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-gnu/-/binding-linux-arm64-gnu-1.1.8.tgz",
++      "integrity": "sha512-vv/iS1diZtqRuezB1SX01YOhn7zoR1So38V6JlpzSaPi84vkBTuNj9fOwo8PlEYewLu2UnSYfGJTWt82wE2zkQ==",
++      "cpu": [
++        "arm64"
++      ],
++      "dev": true,
++      "libc": [
++        "glibc"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": "^20.19.0 || >=22.12.0"
++      }
++    },
++    "node_modules/@rolldown/binding-linux-arm64-musl": {
++      "version": "1.1.8",
++      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-musl/-/binding-linux-arm64-musl-1.1.8.tgz",
++      "integrity": "sha512-aZnX74L/zcKgZ4LwoAfRLkysIBzU2bpNszR7y8UCkABiTlaUsAM90NAfsV/Wn6kDU9TwMWQsxiqDL7q4pzVv4Q==",
++      "cpu": [
++        "arm64"
++      ],
++      "dev": true,
++      "libc": [
++        "musl"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": "^20.19.0 || >=22.12.0"
++      }
++    },
++    "node_modules/@rolldown/binding-linux-ppc64-gnu": {
++      "version": "1.1.8",
++      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-ppc64-gnu/-/binding-linux-ppc64-gnu-1.1.8.tgz",
++      "integrity": "sha512-jv4AgWy8oNcXF4bqjlgpSB4mPzbitcA9DYusT3HKXRli/5+W2uBQCMrcC9v6IvyFgOTIcbck2gklp74wnogGYA==",
++      "cpu": [
++        "ppc64"
++      ],
++      "dev": true,
++      "libc": [
++        "glibc"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": "^20.19.0 || >=22.12.0"
++      }
++    },
++    "node_modules/@rolldown/binding-linux-s390x-gnu": {
++      "version": "1.1.8",
++      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-s390x-gnu/-/binding-linux-s390x-gnu-1.1.8.tgz",
++      "integrity": "sha512-xsB9p1k2D7WBPInrjl2SrDbJcOA9OK58JRarNxy0EW7Eir2NFkpt/CqB0TSl5hOhZbMbaOz27F0MGFh8vnY8Lw==",
++      "cpu": [
++        "s390x"
++      ],
++      "dev": true,
++      "libc": [
++        "glibc"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": "^20.19.0 || >=22.12.0"
++      }
++    },
++    "node_modules/@rolldown/binding-linux-x64-gnu": {
++      "version": "1.1.8",
++      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.1.8.tgz",
++      "integrity": "sha512-TDdWNZPFqSwp103hVxTWQZi6iwOrwB+BJzw+Xsc0DjKrRI7HSfc2CxhafZi0cSa3Xb+Dkf88rvPaeRWgkvY8rA==",
++      "cpu": [
++        "x64"
++      ],
++      "dev": true,
++      "libc": [
++        "glibc"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": "^20.19.0 || >=22.12.0"
++      }
++    },
++    "node_modules/@rolldown/binding-linux-x64-musl": {
++      "version": "1.1.8",
++      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-x64-musl/-/binding-linux-x64-musl-1.1.8.tgz",
++      "integrity": "sha512-eh4qd+nhy+hBVGb/g+1c8iXMny985/kpyp5bcwfCiHd+G6+pbZAHhWfP7bDSQfe8rbKkU1BDAAu/yc3tSqKv+A==",
++      "cpu": [
++        "x64"
++      ],
++      "dev": true,
++      "libc": [
++        "musl"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": "^20.19.0 || >=22.12.0"
++      }
++    },
++    "node_modules/@rolldown/binding-openharmony-arm64": {
++      "version": "1.1.8",
++      "resolved": "https://registry.npmjs.org/@rolldown/binding-openharmony-arm64/-/binding-openharmony-arm64-1.1.8.tgz",
++      "integrity": "sha512-Krg6+XkBZYLQLhTMwM9nLVCoawzwOBqsMP0ID2GsFMjmFCFg/lot8bUP1Dsup8hAfSPzbEekupVtAW3mJ1mydA==",
++      "cpu": [
++        "arm64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "openharmony"
++      ],
++      "engines": {
++        "node": "^20.19.0 || >=22.12.0"
++      }
++    },
++    "node_modules/@rolldown/binding-wasm32-wasi": {
++      "version": "1.1.8",
++      "resolved": "https://registry.npmjs.org/@rolldown/binding-wasm32-wasi/-/binding-wasm32-wasi-1.1.8.tgz",
++      "integrity": "sha512-e9eQU3d7fcxLVgChl2ptJsPqBg+4R46n8u8PNm5iovRGFyEfsZdSpyHoVzwGr6pqJzByzgkh/PgQXYHriPr6Eg==",
++      "cpu": [
++        "wasm32"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "dependencies": {
++        "@emnapi/core": "1.11.1",
++        "@emnapi/runtime": "1.11.1",
++        "@napi-rs/wasm-runtime": "1.1.6"
++      },
++      "engines": {
++        "node": "^20.19.0 || >=22.12.0"
++      }
++    },
++    "node_modules/@rolldown/binding-win32-arm64-msvc": {
++      "version": "1.1.8",
++      "resolved": "https://registry.npmjs.org/@rolldown/binding-win32-arm64-msvc/-/binding-win32-arm64-msvc-1.1.8.tgz",
++      "integrity": "sha512-s+I5YiLU2lUp4lw4WLPDjImKWRlGDhOZoXiNsDHyjXOJrt4X9NZGGP6cCC8Cu+DxSd4j0L6m1mImtr5qlGDx/g==",
++      "cpu": [
++        "arm64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "win32"
++      ],
++      "engines": {
++        "node": "^20.19.0 || >=22.12.0"
++      }
++    },
++    "node_modules/@rolldown/binding-win32-x64-msvc": {
++      "version": "1.1.8",
++      "resolved": "https://registry.npmjs.org/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.1.8.tgz",
++      "integrity": "sha512-nOq87ZXHflxsdEWeNTkD3KjqV5+QxvM/nRYyZlbnlpkxdlUvnifC+oM2hVxQ02SFztT7ReqoqMyvcM4T9T/BQg==",
++      "cpu": [
++        "x64"
++      ],
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "win32"
++      ],
++      "engines": {
++        "node": "^20.19.0 || >=22.12.0"
++      }
++    },
++    "node_modules/@rolldown/pluginutils": {
++      "version": "1.1.2",
++      "resolved": "https://registry.npmjs.org/@rolldown/pluginutils/-/pluginutils-1.1.2.tgz",
++      "integrity": "sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/@tybys/wasm-util": {
++      "version": "0.10.5",
++      "resolved": "https://registry.npmjs.org/@tybys/wasm-util/-/wasm-util-0.10.5.tgz",
++      "integrity": "sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==",
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "dependencies": {
++        "tslib": "^2.4.0"
++      }
++    },
++    "node_modules/@types/chrome": {
++      "version": "0.2.0",
++      "resolved": "https://registry.npmjs.org/@types/chrome/-/chrome-0.2.0.tgz",
++      "integrity": "sha512-K/i7EKEVSpmyXXjE0ev5oASWBYMY6yM8LFSutG2PkM1DmxJUggZsoaTc0W1RsVwDDKrsZEjpHFAbqqxlRxGsSg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@types/filesystem": "*",
++        "@types/har-format": "*"
++      }
++    },
++    "node_modules/@types/filesystem": {
++      "version": "0.0.36",
++      "resolved": "https://registry.npmjs.org/@types/filesystem/-/filesystem-0.0.36.tgz",
++      "integrity": "sha512-vPDXOZuannb9FZdxgHnqSwAG/jvdGM8Wq+6N4D/d80z+D4HWH+bItqsZaVRQykAn6WEVeEkLm2oQigyHtgb0RA==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@types/filewriter": "*"
++      }
++    },
++    "node_modules/@types/filewriter": {
++      "version": "0.0.33",
++      "resolved": "https://registry.npmjs.org/@types/filewriter/-/filewriter-0.0.33.tgz",
++      "integrity": "sha512-xFU8ZXTw4gd358lb2jw25nxY9QAgqn2+bKKjKOYfNCzN4DKCFetK7sPtrlpg66Ywe3vWY9FNxprZawAh9wfJ3g==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/@types/har-format": {
++      "version": "1.2.16",
++      "resolved": "https://registry.npmjs.org/@types/har-format/-/har-format-1.2.16.tgz",
++      "integrity": "sha512-fluxdy7ryD3MV6h8pTfTYpy/xQzCFC7m89nOH9y94cNqJ1mDIDPut7MnRHI3F6qRmh/cT2fUjG1MLdCNb4hE9A==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/@types/node": {
++      "version": "20.19.43",
++      "resolved": "https://registry.npmjs.org/@types/node/-/node-20.19.43.tgz",
++      "integrity": "sha512-6oYBAi5ikg4Pl+kGsoYtawUMBT2zZMCvPNF7pVLnHZfd1zf38DRiWn/gT01RYCdUqkv7Fhr+C9ot4/tb+2sVvA==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "undici-types": "~6.21.0"
++      }
++    },
++    "node_modules/@types/react": {
++      "version": "19.2.17",
++      "resolved": "https://registry.npmjs.org/@types/react/-/react-19.2.17.tgz",
++      "integrity": "sha512-MXfmqaVPEVgkBT/aY0aGCkRWWtByiYQXo3xdQ8r5RzuFrPiRn8Gar2tQdXSUQ2GKV3bkXckek89V8wQBY2Q/Aw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "csstype": "^3.2.2"
++      }
++    },
++    "node_modules/@types/react-dom": {
++      "version": "19.2.3",
++      "resolved": "https://registry.npmjs.org/@types/react-dom/-/react-dom-19.2.3.tgz",
++      "integrity": "sha512-jp2L/eY6fn+KgVVQAOqYItbF0VY/YApe5Mz2F0aykSO8gx31bYCZyvSeYxCHKvzHG5eZjc+zyaS5BrBWya2+kQ==",
++      "dev": true,
++      "license": "MIT",
++      "peerDependencies": {
++        "@types/react": "^19.2.0"
++      }
++    },
++    "node_modules/@vitejs/plugin-react": {
++      "version": "6.0.3",
++      "resolved": "https://registry.npmjs.org/@vitejs/plugin-react/-/plugin-react-6.0.3.tgz",
++      "integrity": "sha512-vmFvco5/QuC2f9Oj+wTk0+9XeDFkHxSamwZKYc7MxYwKICfvUvlMhqKI0VuICPltGqh1neqBKDvO4kes1ya8vg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@rolldown/pluginutils": "^1.0.1"
++      },
++      "engines": {
++        "node": "^20.19.0 || >=22.12.0"
++      },
++      "peerDependencies": {
++        "@rolldown/plugin-babel": "^0.1.7 || ^0.2.0",
++        "babel-plugin-react-compiler": "^1.0.0",
++        "vite": "^8.0.0"
++      },
++      "peerDependenciesMeta": {
++        "@rolldown/plugin-babel": {
++          "optional": true
++        },
++        "babel-plugin-react-compiler": {
++          "optional": true
++        }
++      }
++    },
++    "node_modules/anymatch": {
++      "version": "3.1.3",
++      "resolved": "https://registry.npmjs.org/anymatch/-/anymatch-3.1.3.tgz",
++      "integrity": "sha512-KMReFUr0B4t+D+OBkjR3KYqvocp2XaSzO55UcB6mgQMd3KbcE+mWTyvVV7D/zsdEbNnV6acZUutkiHQXvTr1Rw==",
++      "dev": true,
++      "license": "ISC",
++      "dependencies": {
++        "normalize-path": "^3.0.0",
++        "picomatch": "^2.0.4"
++      },
++      "engines": {
++        "node": ">= 8"
++      }
++    },
++    "node_modules/anymatch/node_modules/picomatch": {
++      "version": "2.3.2",
++      "resolved": "https://registry.npmjs.org/picomatch/-/picomatch-2.3.2.tgz",
++      "integrity": "sha512-V7+vQEJ06Z+c5tSye8S+nHUfI51xoXIXjHQ99cQtKUkQqqO1kO/KCJUfZXuB47h/YBlDhah2H3hdUGXn8ie0oA==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=8.6"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/jonschlinkert"
++      }
++    },
++    "node_modules/binary-extensions": {
++      "version": "2.3.0",
++      "resolved": "https://registry.npmjs.org/binary-extensions/-/binary-extensions-2.3.0.tgz",
++      "integrity": "sha512-Ceh+7ox5qe7LJuLHoY0feh3pHuUDHAcRUeyL2VYghZwfpkNIy/+8Ocg0a3UuSoYzavmylwuLWQOf3hl0jjMMIw==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=8"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
++    "node_modules/braces": {
++      "version": "3.0.3",
++      "resolved": "https://registry.npmjs.org/braces/-/braces-3.0.3.tgz",
++      "integrity": "sha512-yQbXgO/OSZVD2IsiLlro+7Hf6Q18EJrKSEsdoMzKePKXct3gvD8oLcOQdIzGupr5Fj+EDe8gO/lxc1BzfMpxvA==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "fill-range": "^7.1.1"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
++    "node_modules/chokidar": {
++      "version": "3.6.0",
++      "resolved": "https://registry.npmjs.org/chokidar/-/chokidar-3.6.0.tgz",
++      "integrity": "sha512-7VT13fmjotKpGipCW9JEQAusEPE+Ei8nl6/g4FBAmIm0GOOLMua9NDDo/DWp0ZAxCr3cPq5ZpBqmPAQgDda2Pw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "anymatch": "~3.1.2",
++        "braces": "~3.0.2",
++        "glob-parent": "~5.1.2",
++        "is-binary-path": "~2.1.0",
++        "is-glob": "~4.0.1",
++        "normalize-path": "~3.0.0",
++        "readdirp": "~3.6.0"
++      },
++      "engines": {
++        "node": ">= 8.10.0"
++      },
++      "funding": {
++        "url": "https://paulmillr.com/funding/"
++      },
++      "optionalDependencies": {
++        "fsevents": "~2.3.2"
++      }
++    },
++    "node_modules/csstype": {
++      "version": "3.2.4",
++      "resolved": "https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz",
++      "integrity": "sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/detect-libc": {
++      "version": "2.1.2",
++      "resolved": "https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz",
++      "integrity": "sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==",
++      "dev": true,
++      "license": "Apache-2.0",
++      "engines": {
++        "node": ">=8"
++      }
++    },
++    "node_modules/fdir": {
++      "version": "6.5.0",
++      "resolved": "https://registry.npmjs.org/fdir/-/fdir-6.5.0.tgz",
++      "integrity": "sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=12.0.0"
++      },
++      "peerDependencies": {
++        "picomatch": "^3 || ^4"
++      },
++      "peerDependenciesMeta": {
++        "picomatch": {
++          "optional": true
++        }
++      }
++    },
++    "node_modules/fill-range": {
++      "version": "7.1.1",
++      "resolved": "https://registry.npmjs.org/fill-range/-/fill-range-7.1.1.tgz",
++      "integrity": "sha512-YsGpe3WHLK8ZYi4tWDg2Jy3ebRz2rXowDxnld4bkQB00cc/1Zw9AWnC0i9ztDJitivtQvaI9KaLyKrc+hBW0yg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "to-regex-range": "^5.0.1"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
++    "node_modules/fsevents": {
++      "version": "2.3.3",
++      "resolved": "https://registry.npmjs.org/fsevents/-/fsevents-2.3.3.tgz",
++      "integrity": "sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==",
++      "dev": true,
++      "hasInstallScript": true,
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "darwin"
++      ],
++      "engines": {
++        "node": "^8.16.0 || ^10.6.0 || >=11.0.0"
++      }
++    },
++    "node_modules/glob-parent": {
++      "version": "5.1.2",
++      "resolved": "https://registry.npmjs.org/glob-parent/-/glob-parent-5.1.2.tgz",
++      "integrity": "sha512-AOIgSQCepiJYwP3ARnGx+5VnTu2HBYdzbGP45eLw1vr3zB3vZLeyed1sC9hnbcOc9/SrMyM5RPQrkGz4aS9Zow==",
++      "dev": true,
++      "license": "ISC",
++      "dependencies": {
++        "is-glob": "^4.0.1"
++      },
++      "engines": {
++        "node": ">= 6"
++      }
++    },
++    "node_modules/is-binary-path": {
++      "version": "2.1.0",
++      "resolved": "https://registry.npmjs.org/is-binary-path/-/is-binary-path-2.1.0.tgz",
++      "integrity": "sha512-ZMERYes6pDydyuGidse7OsHxtbI7WVeUEozgR/g7rd0xUimYNlvZRE/K2MgZTjWy725IfelLeVcEM97mmtRGXw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "binary-extensions": "^2.0.0"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
++    "node_modules/is-extglob": {
++      "version": "2.1.1",
++      "resolved": "https://registry.npmjs.org/is-extglob/-/is-extglob-2.1.1.tgz",
++      "integrity": "sha512-SbKbANkN603Vi4jEZv49LeVJMn4yGwsbzZworEoyEiutsN3nJYdbO36zfhGJ6QEDpOZIFkDtnq5JRxmvl3jsoQ==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=0.10.0"
++      }
++    },
++    "node_modules/is-glob": {
++      "version": "4.0.3",
++      "resolved": "https://registry.npmjs.org/is-glob/-/is-glob-4.0.3.tgz",
++      "integrity": "sha512-xelSayHH36ZgE7ZWhli7pW34hNbNl8Ojv5KVmkJD4hBdD3th8Tfk9vYasLM+mXWOZhFkgZfxhLSnrwRr4elSSg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "is-extglob": "^2.1.1"
++      },
++      "engines": {
++        "node": ">=0.10.0"
++      }
++    },
++    "node_modules/is-number": {
++      "version": "7.0.0",
++      "resolved": "https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz",
++      "integrity": "sha512-41Cifkg6e8TylSpdtTpeLVMqvSBEVzTttHvERD741+pnZ8ANv0004MRL43QKPDlK9cGvNp6NZWZUBlbGXYxxng==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=0.12.0"
++      }
++    },
++    "node_modules/lightningcss": {
++      "version": "1.33.0",
++      "resolved": "https://registry.npmjs.org/lightningcss/-/lightningcss-1.33.0.tgz",
++      "integrity": "sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA==",
++      "dev": true,
++      "license": "MPL-2.0",
++      "dependencies": {
++        "detect-libc": "^2.0.3"
++      },
++      "engines": {
++        "node": ">= 12.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/parcel"
++      },
++      "optionalDependencies": {
++        "lightningcss-android-arm64": "1.33.0",
++        "lightningcss-darwin-arm64": "1.33.0",
++        "lightningcss-darwin-x64": "1.33.0",
++        "lightningcss-freebsd-x64": "1.33.0",
++        "lightningcss-linux-arm-gnueabihf": "1.33.0",
++        "lightningcss-linux-arm64-gnu": "1.33.0",
++        "lightningcss-linux-arm64-musl": "1.33.0",
++        "lightningcss-linux-x64-gnu": "1.33.0",
++        "lightningcss-linux-x64-musl": "1.33.0",
++        "lightningcss-win32-arm64-msvc": "1.33.0",
++        "lightningcss-win32-x64-msvc": "1.33.0"
++      }
++    },
++    "node_modules/lightningcss-android-arm64": {
++      "version": "1.33.0",
++      "resolved": "https://registry.npmjs.org/lightningcss-android-arm64/-/lightningcss-android-arm64-1.33.0.tgz",
++      "integrity": "sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==",
++      "cpu": [
++        "arm64"
++      ],
++      "dev": true,
++      "license": "MPL-2.0",
++      "optional": true,
++      "os": [
++        "android"
++      ],
++      "engines": {
++        "node": ">= 12.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/parcel"
++      }
++    },
++    "node_modules/lightningcss-darwin-arm64": {
++      "version": "1.33.0",
++      "resolved": "https://registry.npmjs.org/lightningcss-darwin-arm64/-/lightningcss-darwin-arm64-1.33.0.tgz",
++      "integrity": "sha512-Sciaz8eenNTKn9b3t7+xr0ipTp9YxKQY4npwQ3mrRuL0BAVHBLyZxofhaKBAVtzmtRZ/zTyo0/to4B1uWG/Djg==",
++      "cpu": [
++        "arm64"
++      ],
++      "dev": true,
++      "license": "MPL-2.0",
++      "optional": true,
++      "os": [
++        "darwin"
++      ],
++      "engines": {
++        "node": ">= 12.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/parcel"
++      }
++    },
++    "node_modules/lightningcss-darwin-x64": {
++      "version": "1.33.0",
++      "resolved": "https://registry.npmjs.org/lightningcss-darwin-x64/-/lightningcss-darwin-x64-1.33.0.tgz",
++      "integrity": "sha512-Z5UPAxzrjlWNNyGy6i65cJzzvgJ5D3T6wMvs+gWpY9d7qRhANrxqAp6LhxIgZhWEw18RfJTGcRxjuLIBr+m8XQ==",
++      "cpu": [
++        "x64"
++      ],
++      "dev": true,
++      "license": "MPL-2.0",
++      "optional": true,
++      "os": [
++        "darwin"
++      ],
++      "engines": {
++        "node": ">= 12.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/parcel"
++      }
++    },
++    "node_modules/lightningcss-freebsd-x64": {
++      "version": "1.33.0",
++      "resolved": "https://registry.npmjs.org/lightningcss-freebsd-x64/-/lightningcss-freebsd-x64-1.33.0.tgz",
++      "integrity": "sha512-QQM/Ti/hQajJwCY+RiWuCZ9sdtI/XQk7nDK5vC8kkdwixezOlDgvDx7+RT+QjK6FcFT4MpsuoBnHIo/O3StRRg==",
++      "cpu": [
++        "x64"
++      ],
++      "dev": true,
++      "license": "MPL-2.0",
++      "optional": true,
++      "os": [
++        "freebsd"
++      ],
++      "engines": {
++        "node": ">= 12.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/parcel"
++      }
++    },
++    "node_modules/lightningcss-linux-arm-gnueabihf": {
++      "version": "1.33.0",
++      "resolved": "https://registry.npmjs.org/lightningcss-linux-arm-gnueabihf/-/lightningcss-linux-arm-gnueabihf-1.33.0.tgz",
++      "integrity": "sha512-N7FVBe6iS24MlM6R/4RBTxGhQheZGs7tiQ9U32UtF75NzP5Q7xWPRqLBCKxlRQRk3rY1jCIPLzx7WzOhuUIRLQ==",
++      "cpu": [
++        "arm"
++      ],
++      "dev": true,
++      "license": "MPL-2.0",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">= 12.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/parcel"
++      }
++    },
++    "node_modules/lightningcss-linux-arm64-gnu": {
++      "version": "1.33.0",
++      "resolved": "https://registry.npmjs.org/lightningcss-linux-arm64-gnu/-/lightningcss-linux-arm64-gnu-1.33.0.tgz",
++      "integrity": "sha512-j2v/itmy4HlNxlc6voKXYgBqNi0Ng2LShg4z7GufpEgs05P+2suBVyi9I6YHq5uoVFx9ETin3eCEhLVyXGQnKg==",
++      "cpu": [
++        "arm64"
++      ],
++      "dev": true,
++      "libc": [
++        "glibc"
++      ],
++      "license": "MPL-2.0",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">= 12.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/parcel"
++      }
++    },
++    "node_modules/lightningcss-linux-arm64-musl": {
++      "version": "1.33.0",
++      "resolved": "https://registry.npmjs.org/lightningcss-linux-arm64-musl/-/lightningcss-linux-arm64-musl-1.33.0.tgz",
++      "integrity": "sha512-yiO5ROMuYQgXbC60yjZU5CYSFZGKXL0HFATXt9mHJn1+zW55oCtMI9NfcVhYLMFDL7gV7oBPon/EmMMGg2OvtQ==",
++      "cpu": [
++        "arm64"
++      ],
++      "dev": true,
++      "libc": [
++        "musl"
++      ],
++      "license": "MPL-2.0",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">= 12.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/parcel"
++      }
++    },
++    "node_modules/lightningcss-linux-x64-gnu": {
++      "version": "1.33.0",
++      "resolved": "https://registry.npmjs.org/lightningcss-linux-x64-gnu/-/lightningcss-linux-x64-gnu-1.33.0.tgz",
++      "integrity": "sha512-ar+Ju7LmcN0Jo4FpL4hpFybwNG9/3A/Br5KW2n2jyODg3MEZXaDYADdemoNS+BDNfMgKvylJLj4S5tyRActuAg==",
++      "cpu": [
++        "x64"
++      ],
++      "dev": true,
++      "libc": [
++        "glibc"
++      ],
++      "license": "MPL-2.0",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">= 12.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/parcel"
++      }
++    },
++    "node_modules/lightningcss-linux-x64-musl": {
++      "version": "1.33.0",
++      "resolved": "https://registry.npmjs.org/lightningcss-linux-x64-musl/-/lightningcss-linux-x64-musl-1.33.0.tgz",
++      "integrity": "sha512-RYiYbkokw0trfKqqzfF55lginwEPrD3OJDfTuJzFs1MK6iFnDenaz1fqLLtX4ITG3OktJQXOeTaw1awrBAlZPw==",
++      "cpu": [
++        "x64"
++      ],
++      "dev": true,
++      "libc": [
++        "musl"
++      ],
++      "license": "MPL-2.0",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">= 12.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/parcel"
++      }
++    },
++    "node_modules/lightningcss-win32-arm64-msvc": {
++      "version": "1.33.0",
++      "resolved": "https://registry.npmjs.org/lightningcss-win32-arm64-msvc/-/lightningcss-win32-arm64-msvc-1.33.0.tgz",
++      "integrity": "sha512-1K+MPfLSFVpphzpdbfkhlWk6wBrTObBzS2T6db10PNOZgR9GoVsAWzwNyuhUYYbTp23j+4RrncfujZ4uAzXvwA==",
++      "cpu": [
++        "arm64"
++      ],
++      "dev": true,
++      "license": "MPL-2.0",
++      "optional": true,
++      "os": [
++        "win32"
++      ],
++      "engines": {
++        "node": ">= 12.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/parcel"
++      }
++    },
++    "node_modules/lightningcss-win32-x64-msvc": {
++      "version": "1.33.0",
++      "resolved": "https://registry.npmjs.org/lightningcss-win32-x64-msvc/-/lightningcss-win32-x64-msvc-1.33.0.tgz",
++      "integrity": "sha512-OlEICDx/Xl0FqSp4bry8zFnCvGpig3Gl4gCquvYwHuqJKEC1+n9NgDniFvqHGmMv1ZkqDJrDqKKSykTDX+ehuA==",
++      "cpu": [
++        "x64"
++      ],
++      "dev": true,
++      "license": "MPL-2.0",
++      "optional": true,
++      "os": [
++        "win32"
++      ],
++      "engines": {
++        "node": ">= 12.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/parcel"
++      }
++    },
++    "node_modules/nanoid": {
++      "version": "3.3.20",
++      "resolved": "https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz",
++      "integrity": "sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==",
++      "dev": true,
++      "funding": [
++        {
++          "type": "github",
++          "url": "https://github.com/sponsors/ai"
++        }
++      ],
++      "license": "MIT",
++      "bin": {
++        "nanoid": "bin/nanoid.cjs"
++      },
++      "engines": {
++        "node": "^10 || ^12 || ^13.7 || ^14 || >=15.0.1"
++      }
++    },
++    "node_modules/normalize-path": {
++      "version": "3.0.0",
++      "resolved": "https://registry.npmjs.org/normalize-path/-/normalize-path-3.0.0.tgz",
++      "integrity": "sha512-6eZs5Ls3WtCisHWp9S2GUy8dqkpGi4BVSz3GaqiE6ezub0512ESztXUwUB6C6IKbQkY2Pnb/mD4WYojCRwcwLA==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=0.10.0"
++      }
++    },
++    "node_modules/p-map": {
++      "version": "7.1.2",
++      "resolved": "https://registry.npmjs.org/p-map/-/p-map-7.1.2.tgz",
++      "integrity": "sha512-pwkZBFsy3HUZPeQjWLqYeSxW7tZS+3sCitdRIaEgnib19IJOsZIlNfsKr7yHr9pYpJQTbTkzboRLvngjgjv7ag==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=18"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
++    "node_modules/picocolors": {
++      "version": "1.1.1",
++      "resolved": "https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz",
++      "integrity": "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==",
++      "dev": true,
++      "license": "ISC"
++    },
++    "node_modules/picomatch": {
++      "version": "4.0.7",
++      "resolved": "https://registry.npmjs.org/picomatch/-/picomatch-4.0.7.tgz",
++      "integrity": "sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=12"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/jonschlinkert"
++      }
++    },
++    "node_modules/postcss": {
++      "version": "8.5.35",
++      "resolved": "https://registry.npmjs.org/postcss/-/postcss-8.5.35.tgz",
++      "integrity": "sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==",
++      "dev": true,
++      "funding": [
++        {
++          "type": "opencollective",
++          "url": "https://opencollective.com/postcss/"
++        },
++        {
++          "type": "tidelift",
++          "url": "https://tidelift.com/funding/github/npm/postcss"
++        },
++        {
++          "type": "github",
++          "url": "https://github.com/sponsors/ai"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "nanoid": "^3.3.20",
++        "picocolors": "^1.1.1",
++        "source-map-js": "^1.3.0"
++      },
++      "engines": {
++        "node": "^10 || ^12 || >=14"
++      }
++    },
++    "node_modules/react": {
++      "version": "19.2.7",
++      "resolved": "https://registry.npmjs.org/react/-/react-19.2.7.tgz",
++      "integrity": "sha512-HNe9WslTbXmFK8o8cmwgAeJFSBvt1bPdHCVKtaaV+WlAN36mpT4hcRpwbf3fY56ar2oIXzsBpOAiIRHAdY0OlQ==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=0.10.0"
++      }
++    },
++    "node_modules/react-dom": {
++      "version": "19.2.7",
++      "resolved": "https://registry.npmjs.org/react-dom/-/react-dom-19.2.7.tgz",
++      "integrity": "sha512-t0BRVXvbiE/o20Hfw669rLbMCDWtYZLvmJigy2f0MxsXF+71pxhR3xOkspmsO8h3ZlNzyibAmtCa3l4lYKk6gQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "scheduler": "^0.27.0"
++      },
++      "peerDependencies": {
++        "react": "^19.2.7"
++      }
++    },
++    "node_modules/readdirp": {
++      "version": "3.6.0",
++      "resolved": "https://registry.npmjs.org/readdirp/-/readdirp-3.6.0.tgz",
++      "integrity": "sha512-hOS089on8RduqdbhvQ5Z37A0ESjsqz6qnRcffsMU3495FuTdqSm+7bhJ29JvIOsBDEEnan5DPu9t3To9VRlMzA==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "picomatch": "^2.2.1"
++      },
++      "engines": {
++        "node": ">=8.10.0"
++      }
++    },
++    "node_modules/readdirp/node_modules/picomatch": {
++      "version": "2.3.2",
++      "resolved": "https://registry.npmjs.org/picomatch/-/picomatch-2.3.2.tgz",
++      "integrity": "sha512-V7+vQEJ06Z+c5tSye8S+nHUfI51xoXIXjHQ99cQtKUkQqqO1kO/KCJUfZXuB47h/YBlDhah2H3hdUGXn8ie0oA==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=8.6"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/jonschlinkert"
++      }
++    },
++    "node_modules/rolldown": {
++      "version": "1.1.8",
++      "resolved": "https://registry.npmjs.org/rolldown/-/rolldown-1.1.8.tgz",
++      "integrity": "sha512-YvKOji41VFBeXSo2yPDwZDI+0k4MY6zpRDDHjVdfeiVJB2KvOfGuXAKlLtrS2cgMNd9kCBxM9Z+gmuc0H84UOw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@oxc-project/types": "=0.139.0",
++        "@rolldown/pluginutils": "^1.0.0"
++      },
++      "bin": {
++        "rolldown": "bin/cli.mjs"
++      },
++      "engines": {
++        "node": "^20.19.0 || >=22.12.0"
++      },
++      "optionalDependencies": {
++        "@rolldown/binding-android-arm64": "1.1.8",
++        "@rolldown/binding-darwin-arm64": "1.1.8",
++        "@rolldown/binding-darwin-x64": "1.1.8",
++        "@rolldown/binding-freebsd-x64": "1.1.8",
++        "@rolldown/binding-linux-arm-gnueabihf": "1.1.8",
++        "@rolldown/binding-linux-arm64-gnu": "1.1.8",
++        "@rolldown/binding-linux-arm64-musl": "1.1.8",
++        "@rolldown/binding-linux-ppc64-gnu": "1.1.8",
++        "@rolldown/binding-linux-s390x-gnu": "1.1.8",
++        "@rolldown/binding-linux-x64-gnu": "1.1.8",
++        "@rolldown/binding-linux-x64-musl": "1.1.8",
++        "@rolldown/binding-openharmony-arm64": "1.1.8",
++        "@rolldown/binding-wasm32-wasi": "1.1.8",
++        "@rolldown/binding-win32-arm64-msvc": "1.1.8",
++        "@rolldown/binding-win32-x64-msvc": "1.1.8"
++      }
++    },
++    "node_modules/scheduler": {
++      "version": "0.27.0",
++      "resolved": "https://registry.npmjs.org/scheduler/-/scheduler-0.27.0.tgz",
++      "integrity": "sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/source-map-js": {
++      "version": "1.3.0",
++      "resolved": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz",
++      "integrity": "sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==",
++      "dev": true,
++      "license": "BSD-3-Clause",
++      "engines": {
++        "node": ">=6.0.0"
++      }
++    },
++    "node_modules/tinyglobby": {
++      "version": "0.2.17",
++      "resolved": "https://registry.npmjs.org/tinyglobby/-/tinyglobby-0.2.17.tgz",
++      "integrity": "sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "fdir": "^6.5.0",
++        "picomatch": "^4.0.4"
++      },
++      "engines": {
++        "node": ">=12.0.0"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/SuperchupuDev"
++      }
++    },
++    "node_modules/to-regex-range": {
++      "version": "5.0.1",
++      "resolved": "https://registry.npmjs.org/to-regex-range/-/to-regex-range-5.0.1.tgz",
++      "integrity": "sha512-65P7iz6X5yEr1cwcgvQxbbIw7Uk3gOy5dIdtZ4rDveLqhrdJP+Li/Hx6tyK0NEb+2GCyneCMJiGqrADCSNk8sQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "is-number": "^7.0.0"
++      },
++      "engines": {
++        "node": ">=8.0"
++      }
++    },
++    "node_modules/tslib": {
++      "version": "2.9.1",
++      "resolved": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz",
++      "integrity": "sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==",
++      "dev": true,
++      "license": "0BSD",
++      "optional": true
++    },
++    "node_modules/typescript": {
++      "version": "6.0.3",
++      "resolved": "https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz",
++      "integrity": "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==",
++      "dev": true,
++      "license": "Apache-2.0",
++      "bin": {
++        "tsc": "bin/tsc",
++        "tsserver": "bin/tsserver"
++      },
++      "engines": {
++        "node": ">=14.17"
++      }
++    },
++    "node_modules/undici-types": {
++      "version": "6.21.0",
++      "resolved": "https://registry.npmjs.org/undici-types/-/undici-types-6.21.0.tgz",
++      "integrity": "sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/vite": {
++      "version": "8.1.6",
++      "resolved": "https://registry.npmjs.org/vite/-/vite-8.1.6.tgz",
++      "integrity": "sha512-aRAHIxx5SW5zc1sMqFwJU/t5qaFfXb5Hj0J7W0VXihu/X99+346tz6080tO1T1xVIJORX/b3zVTXGFqUXh35uw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "lightningcss": "^1.32.0",
++        "picomatch": "^4.0.5",
++        "postcss": "^8.5.17",
++        "rolldown": "~1.1.5",
++        "tinyglobby": "^0.2.17"
++      },
++      "bin": {
++        "vite": "bin/vite.js"
++      },
++      "engines": {
++        "node": "^20.19.0 || >=22.12.0"
++      },
++      "funding": {
++        "url": "https://github.com/vitejs/vite?sponsor=1"
++      },
++      "optionalDependencies": {
++        "fsevents": "~2.3.3"
++      },
++      "peerDependencies": {
++        "@types/node": "^20.19.0 || >=22.12.0",
++        "@vitejs/devtools": "^0.3.0",
++        "esbuild": "^0.27.0 || ^0.28.0",
++        "jiti": ">=1.21.0",
++        "less": "^4.0.0",
++        "sass": "^1.70.0",
++        "sass-embedded": "^1.70.0",
++        "stylus": ">=0.54.8",
++        "sugarss": "^5.0.0",
++        "terser": "^5.16.0",
++        "tsx": "^4.8.1",
++        "yaml": "^2.4.2"
++      },
++      "peerDependenciesMeta": {
++        "@types/node": {
++          "optional": true
++        },
++        "@vitejs/devtools": {
++          "optional": true
++        },
++        "esbuild": {
++          "optional": true
++        },
++        "jiti": {
++          "optional": true
++        },
++        "less": {
++          "optional": true
++        },
++        "sass": {
++          "optional": true
++        },
++        "sass-embedded": {
++          "optional": true
++        },
++        "stylus": {
++          "optional": true
++        },
++        "sugarss": {
++          "optional": true
++        },
++        "terser": {
++          "optional": true
++        },
++        "tsx": {
++          "optional": true
++        },
++        "yaml": {
++          "optional": true
++        }
++      }
++    },
++    "node_modules/vite-plugin-static-copy": {
++      "version": "3.4.0",
++      "resolved": "https://registry.npmjs.org/vite-plugin-static-copy/-/vite-plugin-static-copy-3.4.0.tgz",
++      "integrity": "sha512-ekryzCw0ouAOE8tw4RvVL/dfqguXzumsV3FBKoKso4MQ1MUUrUXtl5RI4KpJQUNGqFEsg9kxl4EvDl02YtA9VQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "chokidar": "^3.6.0",
++        "p-map": "^7.0.4",
++        "picocolors": "^1.1.1",
++        "tinyglobby": "^0.2.15"
++      },
++      "engines": {
++        "node": "^18.0.0 || >=20.0.0"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/sapphi-red"
++      },
++      "peerDependencies": {
++        "vite": "^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0"
++      }
++    }
++  }
++}
+diff --git a/packages/extension/package.json b/packages/extension/package.json
+index eb6f330..1e4960d 100644
+--- a/packages/extension/package.json
++++ b/packages/extension/package.json
+@@ -1,18 +1,26 @@
+ {
+-  "name": "@playwright/extension",
++  "name": "playwright-local-bridge",
+   "version": "0.7.0",
+-  "description": "Playwright Browser Extension",
++  "description": "Self-hosted Chrome extension based on Microsoft Playwright 1.66.0",
+   "private": true,
+-  "repository": {
+-    "type": "git",
+-    "url": "git+https://github.com/microsoft/playwright.git"
+-  },
+-  "homepage": "https://playwright.dev",
++  "license": "Apache-2.0",
+   "engines": {
+-    "node": ">=20"
++    "node": "^20.19.0 || >=22.12.0"
+   },
+-  "author": {
+-    "name": "Microsoft Corporation"
++  "scripts": {
++    "build": "vite build && node bundle-notices.mjs",
++    "check": "tsc -p tsconfig.json && tsc -p tsconfig.ui.json"
+   },
+-  "license": "Apache-2.0"
++  "devDependencies": {
++    "@types/chrome": "0.2.0",
++    "@types/node": "20.19.43",
++    "@types/react": "19.2.17",
++    "@types/react-dom": "19.2.3",
++    "@vitejs/plugin-react": "6.0.3",
++    "react": "19.2.7",
++    "react-dom": "19.2.7",
++    "typescript": "6.0.3",
++    "vite": "8.1.6",
++    "vite-plugin-static-copy": "3.4.0"
++  }
+ }
+diff --git a/packages/extension/src/background.ts b/packages/extension/src/background.ts
+index 8d89103..69eb7fe 100644
+--- a/packages/extension/src/background.ts
++++ b/packages/extension/src/background.ts
+@@ -1,5 +1,6 @@
+ /**
+  * Copyright (c) Microsoft Corporation.
++ * Modified for Playwright Local Bridge: retry only our own unconsumed cold-start page.
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -79,3 +80,19 @@ class Extension {
+ }
+ 
+ new Extension();
++
++// During a cold launch Chrome may load our URL before the unpacked extension is
++// registered. A working connect page removes the fragment before it authenticates.
++let startupTimer: ReturnType<typeof setTimeout> | undefined;
++function checkStartupPage() {
++  clearTimeout(startupTimer);
++  startupTimer = setTimeout(async () => {
++    const prefix = chrome.runtime.getURL('connect.html?');
++    for (const tab of await chrome.tabs.query({ status: 'complete' })) {
++      if (tab.id && tab.url?.startsWith(prefix) && tab.url.includes('#bridge=ws://127.0.0.1:'))
++        await chrome.tabs.reload(tab.id).catch(() => {});
++    }
++  }, 1250);
++}
++chrome.runtime.onStartup.addListener(checkStartupPage);
++chrome.runtime.onInstalled.addListener(checkStartupPage);
+diff --git a/packages/extension/src/clientSession.ts b/packages/extension/src/clientSession.ts
+index df9a13a..b9fb64d 100644
+--- a/packages/extension/src/clientSession.ts
++++ b/packages/extension/src/clientSession.ts
+@@ -1,5 +1,6 @@
+ /**
+  * Copyright (c) Microsoft Corporation.
++ * Modified for Playwright Local Bridge: deduplicate simultaneous debugger attaches.
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -16,6 +17,7 @@
+ 
+ 
+ import { checkCdpMethod } from './cdpPolicy';
++import { isOrdinaryPage } from './tabRegistry';
+ 
+ import type { ClientChannel } from './channel';
+ import type { OwnedTab } from './ownedTab';
+@@ -46,6 +48,7 @@ export class ClientSession {
+   private _registry: TabRegistry;
+   private _attachableTabIds = new Set<number>();
+   private _targets = new Map<number, Target>();
++  private _attaching = new Map<number, Promise<Target>>();
+   private _autoAttach = false;
+   private _lastSessionId = 0;
+   private _didInitialize!: () => void;
+@@ -146,9 +149,13 @@ export class ClientSession {
+   }
+ 
+   private async _createTarget(url: string | undefined, background: boolean | undefined): Promise<{ targetId: string }> {
++    if (this.options.allTabs && !isOrdinaryPage(url))
++      throw new Error('A profile session can only create HTTP(S) pages or about:blank');
+     const tab = await chrome.tabs.create({ url, active: !this.options.background && !background });
+     if (this._channel.closed)
+       throw new Error('Client disconnected');
++    if (this.options.allTabs && tab.incognito)
++      throw new Error('Cannot attach to an incognito tab');
+     // The response announces the tab to the client.
+     this._registry.claim(tab, this, { announce: false });
+     this._attachableTabIds.add(tab.id!);
+@@ -182,6 +189,16 @@ export class ClientSession {
+     const existing = this._targets.get(tabId);
+     if (existing)
+       return existing;
++    // tabs.onCreated can race the response to chrome.tabs.create for the same tab.
++    let attaching = this._attaching.get(tabId);
++    if (!attaching) {
++      attaching = this._attachNew(tabId).finally(() => this._attaching.delete(tabId));
++      this._attaching.set(tabId, attaching);
++    }
++    return attaching;
++  }
++
++  private async _attachNew(tabId: number): Promise<Target> {
+     const tab = this._registry.ownedTab(tabId);
+     if (tab?.session !== this)
+       throw new Error(`Tab ${tabId} is not owned by this client`);
+diff --git a/packages/extension/src/connectionBroker.ts b/packages/extension/src/connectionBroker.ts
+index 7b167ba..0301e79 100644
+--- a/packages/extension/src/connectionBroker.ts
++++ b/packages/extension/src/connectionBroker.ts
+@@ -1,5 +1,6 @@
+ /**
+  * Copyright (c) Microsoft Corporation.
++ * Modified for Playwright Local Bridge: exclusive, non-destructive profile sessions.
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -76,6 +77,13 @@ export class ConnectionBroker {
+       this._didChangeActivity();
+       throw error;
+     });
++    if ([...this._sessions.values()].some(other => options.allTabs || other.options.allTabs)) {
++      const message = 'This profile already has an active client';
++      channel.close(message);
++      throw new Error(message);
++    }
++    if (options.allTabs)
++      options.closeTabsOnDisconnect = false;
+     // A version 3 client speaks CDP. For a version 2 client, a layer changes its chrome.* protocol into CDP.
+     const session = new ClientSession(options.protocolVersion === 2 ? new ProtocolV2Channel(channel) : channel, this._registry, options);
+     const sessionId = ++this._lastSessionId;
+diff --git a/packages/extension/src/ownedTab.ts b/packages/extension/src/ownedTab.ts
+index 0949d18..b4d8268 100644
+--- a/packages/extension/src/ownedTab.ts
++++ b/packages/extension/src/ownedTab.ts
+@@ -1,5 +1,6 @@
+ /**
+  * Copyright (c) Microsoft Corporation.
++ * Modified for Playwright Local Bridge: respect debugger cancellation for profile sessions.
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -76,6 +77,8 @@ export class OwnedTab {
+   didDetachDebugger(reason: string): void {
+     this._setAttached(false);
+     this.session.tabDetached(this.tabId);
++    if (reason === 'canceled_by_user' && this.session.options.allTabs)
++      this.session.close('User cancelled debugging');
+     // Chrome reports target_closed for a tab that stays open, for example when a subframe goes to an unknown scheme.
+     if (reason === 'target_closed')
+       this._reannounceLater();
+diff --git a/packages/extension/src/tabPicker.ts b/packages/extension/src/tabPicker.ts
+index c707ce4..954a8a6 100644
+--- a/packages/extension/src/tabPicker.ts
++++ b/packages/extension/src/tabPicker.ts
+@@ -1,5 +1,6 @@
+ /**
+  * Copyright (c) Microsoft Corporation.
++ * Modified for Playwright Local Bridge: start paired sessions without a blank tab on warm attach.
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -50,6 +51,13 @@ export class TabPicker {
+   }
+ 
+   async apply(selection: Selection, session: ClientSession, connectTabId: number): Promise<chrome.tabs.Tab[]> {
++    if (session.options.allTabs) {
++      const tabs = await this._registry.watchProfile(session);
++      // Keep Chrome alive if the connect page is the only tab in a cold start.
++      if (tabs.some(tab => tab.id !== connectTabId))
++        return tabs.filter(tab => this._registry.ownerOf(tab.id!) === session);
++      selection = {};
++    }
+     const tabs = await this._selectedTabs(selection, session, connectTabId);
+     for (const tab of tabs)
+       this._registry.claim(tab, session);
+diff --git a/packages/extension/src/tabRegistry.ts b/packages/extension/src/tabRegistry.ts
+index 1bb3292..e19ab63 100644
+--- a/packages/extension/src/tabRegistry.ts
++++ b/packages/extension/src/tabRegistry.ts
+@@ -1,5 +1,6 @@
+ /**
+  * Copyright (c) Microsoft Corporation.
++ * Modified for Playwright Local Bridge: follow eligible tabs while a paired client is connected.
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -20,10 +21,16 @@ import { OwnedTab, detachDebuggersOfPreviousServiceWorker } from './ownedTab';
+ import type { ChromeListeners } from './chromeListeners';
+ import type { ClientSession } from './clientSession';
+ 
++export function isOrdinaryPage(url: string | undefined): boolean {
++  return url === 'about:blank' || !!url && /^https?:\/\//i.test(url)
++      && !/^https?:\/\/(chromewebstore\.google\.com|chrome\.google\.com\/webstore)([/?#]|$)/i.test(url);
++}
++
+ export class TabRegistry {
+   readonly ready = detachDebuggersOfPreviousServiceWorker();
+   private _tabs = new Map<number, OwnedTab>();
+   private _reservedTabIds = new Set<number>();
++  private _profileSession?: ClientSession;
+ 
+   onTabClaimed?: (tab: chrome.tabs.Tab, session: ClientSession) => void;
+ 
+@@ -31,8 +38,15 @@ export class TabRegistry {
+     listeners.add(chrome.tabs.onCreated, tab => this._onTabCreated(tab));
+     listeners.add(chrome.tabs.onRemoved, tabId => this._onTabRemoved(tabId));
+     listeners.add(chrome.tabs.onUpdated, (tabId, changeInfo, tab) => {
+-      if (changeInfo.url !== undefined)
++      if (changeInfo.url !== undefined) {
++        this._updateProfileTab(tab);
+         this._tabs.get(tabId)?.didNavigate(tab);
++      }
++    });
++    listeners.add(chrome.tabs.onReplaced, (added, removed) => {
++      this._onTabRemoved(removed);
++      if (this._profileSession)
++        void chrome.tabs.get(added).then(tab => this._updateProfileTab(tab)).catch(() => {});
+     });
+     listeners.add(chrome.debugger.onEvent, (source, method, params) => {
+       this._tabs.get(source.tabId!)?.didReceiveDebuggerEvent(source, method, params);
+@@ -102,10 +116,40 @@ export class TabRegistry {
+   }
+ 
+   async releaseAll(session: ClientSession): Promise<void> {
++    if (this._profileSession === session)
++      this._profileSession = undefined;
+     await Promise.all(this.tabIdsOf(session).map(tabId => this.release(tabId)));
+   }
+ 
++  async watchProfile(session: ClientSession): Promise<chrome.tabs.Tab[]> {
++    // Listen before querying to avoid missing tabs opened during startup.
++    this._profileSession = session;
++    const tabs = (await chrome.tabs.query({})).filter(tab => !tab.incognito);
++    if (this._profileSession !== session)
++      throw new Error('Client disconnected');
++    for (const tab of tabs)
++      this._updateProfileTab(tab);
++    return tabs;
++  }
++
++  private _updateProfileTab(tab: chrome.tabs.Tab): void {
++    const session = this._profileSession;
++    if (!session || tab.id === undefined)
++      return;
++    if (tab.incognito || !isOrdinaryPage(tab.url)) {
++      if (this.ownerOf(tab.id) === session)
++        void this.release(tab.id);
++    } else if (this.isFree(tab.id)) {
++      this.claim(tab, session);
++    }
++  }
++
+   private _onTabCreated(tab: chrome.tabs.Tab): void {
++    if (this._profileSession) {
++      if (this.isFree(tab.id!))
++        this._updateProfileTab(tab);
++      return;
++    }
+     const opener = tab.openerTabId === undefined ? undefined : this.ownerOf(tab.openerTabId);
+     if (opener)
+       this.claim(tab, opener);
+diff --git a/packages/extension/src/types.ts b/packages/extension/src/types.ts
+index 4a63bee..c52529b 100644
+--- a/packages/extension/src/types.ts
++++ b/packages/extension/src/types.ts
+@@ -1,5 +1,6 @@
+ /**
+  * Copyright (c) Microsoft Corporation.
++ * Modified for Playwright Local Bridge: opt-in profile sessions.
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -18,6 +19,7 @@
+ export type GroupColor = `${chrome.tabGroups.Color}`;
+ 
+ export type SessionOptions = {
++  allTabs?: boolean;
+   protocolVersion: number;
+   clientName: string;
+   tabGroup?: { title?: string, color?: string };
+diff --git a/packages/extension/src/ui/authToken.tsx b/packages/extension/src/ui/authToken.tsx
+index 0f6b6cc..fcd35e7 100644
+--- a/packages/extension/src/ui/authToken.tsx
++++ b/packages/extension/src/ui/authToken.tsx
+@@ -1,5 +1,6 @@
+ /**
+  * Copyright (c) Microsoft Corporation.
++ * Modified for Playwright Local Bridge: local profile pairing and management.
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -52,6 +53,11 @@ function authTokenCode(authToken: string) {
+   return `PLAYWRIGHT_MCP_EXTENSION_TOKEN=${authToken}`;
+ }
+ 
++export function revokeLocalPairing() {
++  localStorage.removeItem('local-bridge-salt');
++  localStorage.setItem('auth-token', generateAuthToken());
++}
++
+ function generateAuthToken(): string {
+   // Generate a cryptographically secure random token
+   const array = new Uint8Array(32);
+diff --git a/packages/extension/src/ui/connect.html b/packages/extension/src/ui/connect.html
+index 652cc40..8f2e11d 100644
+--- a/packages/extension/src/ui/connect.html
++++ b/packages/extension/src/ui/connect.html
+@@ -14,10 +14,11 @@
+   limitations under the License.
+ -->
+ <!DOCTYPE html>
+-<html>
++<!-- Modified for Playwright Local Bridge -->
++<html lang="zh-CN">
+ <head>
+   <meta charset="UTF-8">
+-  <title>Connect to Playwright</title>
++  <title>连接 Playwright Local Bridge</title>
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <link rel="icon" type="image/png" sizes="32x32" href="../../icons/icon-32.png">
+   <link rel="icon" type="image/png" sizes="16x16" href="../../icons/icon-16.png">
+@@ -27,4 +28,4 @@
+   <div id="root"></div>
+   <script type="module" src="connect.tsx"></script>
+ </body>
+-</html> 
+\ No newline at end of file
++</html>
+diff --git a/packages/extension/src/ui/connect.tsx b/packages/extension/src/ui/connect.tsx
+index 937c2b1..1d93e91 100644
+--- a/packages/extension/src/ui/connect.tsx
++++ b/packages/extension/src/ui/connect.tsx
+@@ -1,5 +1,6 @@
+ /**
+  * Copyright (c) Microsoft Corporation.
++ * Modified for Playwright Local Bridge: local profile pairing and management.
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -15,11 +16,13 @@
+  */
+ 
+ 
++import { text } from './language';
+ import React, { useCallback, useEffect, useState } from 'react';
+ import { createRoot } from 'react-dom/client';
+ import { Button, ListItem, PageHeader, TabItem } from './tabItem';
+ import { getOrCreateAuthToken } from './authToken';
+ import * as icons from './icons';
++import { authenticate } from './localPairing';
+ 
+ import type { CandidateGroup, Candidates, PageMessage, Selection, SessionOptions } from '../types';
+ 
+@@ -31,6 +34,9 @@ type Status =
+ const SUPPORTED_PROTOCOL_VERSIONS = [2, 3];
+ const params = new URLSearchParams(window.location.search);
+ const options = sessionOptions();
++const authUrl = new URLSearchParams(location.hash.slice(1)).get('bridge');
++if (authUrl)
++  history.replaceState(null, '', location.pathname);
+ 
+ function sessionOptions(): SessionOptions {
+   let clientName = 'unknown';
+@@ -38,7 +44,7 @@ function sessionOptions(): SessionOptions {
+     clientName = JSON.parse(params.get('client') || '{}').name || clientName;
+   } catch {
+   }
+-  const tabGroup = params.get('tabGroup') === 'false' ? undefined : {
++  const tabGroup = params.get('tabGroup') !== 'true' ? undefined : {
+     title: params.get('tabGroupTitle') ?? undefined,
+     color: params.get('tabGroupColor') ?? undefined,
+   };
+@@ -76,6 +82,7 @@ function protocolVersionError(): Status | undefined {
+ }
+ 
+ const ConnectApp: React.FC = () => {
++  const [approval, setApproval] = useState<{ code: string, answer: (allow: boolean) => void }>();
+   const [status, setStatus] = useState<Status | null>(null);
+   const [candidates, setCandidates] = useState<Candidates | null>(null);
+   const [selection, setSelection] = useState<Selection>({});
+@@ -91,6 +98,33 @@ const ConnectApp: React.FC = () => {
+ 
+   useEffect(() => {
+     const start = async () => {
++      if (authUrl) {
++        try {
++          const endpoint = await authenticate(authUrl, code => new Promise(resolve => {
++            setApproval({ code, answer: allow => { setApproval(undefined); resolve(allow); } });
++          }));
++          const pending = await chrome.runtime.sendMessage<PageMessage>({ type: 'connectionRequested', mcpRelayUrl: endpoint });
++          if (!pending?.success)
++            throw new Error(text('Connection expired.', '连接已失效。'));
++          const localOptions: SessionOptions = {
++            protocolVersion: 3, clientName: text('Python · Local', 'Python · 本机'), background: true,
++            closeTabsOnDisconnect: false, allTabs: true, tabGroup: options.tabGroup,
++          };
++          const result = await chrome.runtime.sendMessage<PageMessage>({ type: 'connect', options: localOptions, selection: {} });
++          if (!result?.success)
++            throw new Error(result?.error || text('Connection failed.', '连接失败。'));
++        } catch (error) {
++          setApproval(undefined);
++          setStatus({ type: 'error', message: error instanceof Error ? error.message : text('Connection failed.', '连接失败。') });
++          // If the script has exited, do not leave an orphaned background tab.
++          setTimeout(async () => {
++            const tab = await chrome.tabs.getCurrent();
++            if (tab?.id)
++              await chrome.tabs.remove(tab.id).catch(() => {});
++          }, 1500);
++        }
++        return;
++      }
+       const relayUrl = params.get('mcpRelayUrl');
+       const urlError = relayUrlError(relayUrl);
+       if (urlError) {
+@@ -143,9 +177,24 @@ const ConnectApp: React.FC = () => {
+   return (
+     <div className='page'>
+       <PageHeader>
+-        <a className='page-header-link' href='manage.html' target='_blank' rel='noreferrer'>Manage clients</a>
++        <a className='page-header-link' href='manage.html' target='_blank' rel='noreferrer'>{text('Manage connections', '管理连接')}</a>
+       </PageHeader>
+       <div className='card'>
++        {approval && <>
++          <div className='card-header'><h2 className='card-title'>{text('Allow a local Python client to reconnect to this Chrome profile?', '允许本机 Python 脚本自动连接此 Chrome 配置吗？')}</h2></div>
++          <div className='card-body'>
++            <div>{text('Only approve if you just started the script and the code below matches the one in your terminal.', '请核对终端显示的配对码。只有你刚刚启动脚本，且两边的配对码一致时，才应授权。')}</div>
++            <strong style={{ fontSize: 28, lineHeight: '40px', letterSpacing: 5, fontFamily: 'monospace' }}>{approval.code}</strong>
++            <div className='warning-banner'>{icons.alert()}<div>
++              {text('Programs with this pairing key can read and control existing and new web pages across all windows of this profile, including signed-in sites. They can reconnect without asking again.', '授权后，持有本机配对凭据的程序可在连接期间读取和操作此配置所有窗口中已打开及新开的普通网页，包括已登录的网站。后续连接无需再次确认。')}
++            </div></div>
++            <div className='muted'>{text('Connections preserve tab groups and focus by default. Use the extension icon to disconnect or revoke access.', '默认保留标签分组和当前焦点。点击扩展图标可随时断开或撤销授权。')}</div>
++          </div>
++          <div className='card-footer'>
++            <Button variant='default' onClick={() => approval.answer(false)}>{text('Cancel', '取消')}</Button>
++            <Button variant='primary' onClick={() => approval.answer(true)}>{text('Pair and allow', '授权并配对')}</Button>
++          </div>
++        </>}
+         {status && <StatusBanner status={status} />}
+ 
+         {status?.type === 'connecting' && (
+@@ -156,7 +205,7 @@ const ConnectApp: React.FC = () => {
+                 Allowing this connection exposes the entire browser to the client,
+                 including any signed-in sessions, cookies, and content in other tabs and windows.
+                 Once approved, the client may also be able to reconnect later without showing this dialog again,
+-                unless you rotate the token on the <a href='manage.html' target='_blank' rel='noreferrer'>Manage clients</a> page and then restart the browser.
++                unless you rotate the token on the <a href='manage.html' target='_blank' rel='noreferrer'>{text('Manage connections', '管理连接')}</a> page and then restart the browser.
+               </div>
+             </div>
+ 
+@@ -270,6 +319,7 @@ const StatusBanner: React.FC<{ status: Status }> = ({ status }) => {
+   );
+ };
+ 
++document.title = text('Connect to Playwright Local Bridge', '连接 Playwright Local Bridge');
+ const container = document.getElementById('root');
+ if (container)
+   createRoot(container).render(<ConnectApp />);
+diff --git b/packages/extension/src/ui/language.ts b/packages/extension/src/ui/language.ts
+new file mode 100644
+index 0000000..9bdea8d
+--- /dev/null
++++ b/packages/extension/src/ui/language.ts
+@@ -0,0 +1,4 @@
++// Keep consent and revocation understandable for English and Chinese users.
++const chinese = chrome.i18n.getUILanguage().toLowerCase().startsWith('zh');
++document.documentElement.lang = chinese ? 'zh-CN' : 'en';
++export const text = (english: string, zh: string): string => chinese ? zh : english;
+diff --git b/packages/extension/src/ui/localPairing.ts b/packages/extension/src/ui/localPairing.ts
+new file mode 100644
+index 0000000..39d122b
+--- /dev/null
++++ b/packages/extension/src/ui/localPairing.ts
+@@ -0,0 +1,91 @@
++// Playwright Local Bridge. The long-lived profile token never leaves the extension.
++import { text } from './language';
++import { getOrCreateAuthToken } from './authToken';
++
++const encoder = new TextEncoder();
++const saltKey = 'local-bridge-salt';
++const hex = (buffer: ArrayBuffer) => Array.from(new Uint8Array(buffer), n => n.toString(16).padStart(2, '0')).join('');
++const random = () => hex(crypto.getRandomValues(new Uint8Array(32)).buffer);
++const unhex = (text: string) => new Uint8Array(text.match(/../g)!.map(v => parseInt(v, 16)));
++
++async function hmac(key: Uint8Array<ArrayBuffer>): Promise<CryptoKey> {
++  return crypto.subtle.importKey('raw', key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
++}
++
++async function sign(key: CryptoKey, text: string) {
++  return hex(await crypto.subtle.sign('HMAC', key, encoder.encode(text)));
++}
++
++async function verify(key: CryptoKey, proof: unknown, text: string) {
++  return typeof proof === 'string' && /^[0-9a-f]{64}$/.test(proof)
++    && crypto.subtle.verify('HMAC', key, unhex(proof), encoder.encode(text));
++}
++
++export async function authenticate(url: string, confirm: (code: string) => Promise<boolean>): Promise<string> {
++  if (!/^ws:\/\/127\.0\.0\.1:\d{1,5}\/auth\/[a-f0-9]{48}$/.test(url))
++    throw new Error(text('Invalid connection address.', '连接地址无效。'));
++  const ws = new WebSocket(url);
++  const nonce = random();
++  const closed = new Promise<never>((_, reject) => {
++    ws.onclose = () => reject(new Error(text('The local client disconnected or timed out.', '本机脚本已断开或连接超时。')));
++  });
++  function exchange(data: object): Promise<Record<string, unknown>> {
++    return new Promise((resolve, reject) => {
++      ws.onmessage = event => {
++        try {
++          resolve(JSON.parse(event.data));
++        } catch {
++          reject(new Error(text('Could not read the connection request.', '无法识别连接请求。')));
++        }
++      };
++      ws.send(JSON.stringify(data));
++    });
++  }
++  try {
++    await Promise.race([closed, new Promise<void>(resolve => ws.onopen = () => resolve())]);
++    const status = await chrome.runtime.sendMessage({ type: 'getStatus' });
++    if (!status?.success || status.sessions.length > 0) {
++      ws.send(JSON.stringify({ busy: true }));
++      throw new Error(text('This profile already has an active client. Disconnect it first.', '当前配置已有连接，请先断开。'));
++    }
++    const hello = await Promise.race([closed, exchange({ nonce })]);
++    const relay = hello.relay;
++    if (typeof relay !== 'string' || !/^ws:\/\/127\.0\.0\.1:\d{1,5}\/extension\/[a-f0-9]{64}$/.test(relay)
++        || new URL(relay).origin !== new URL(url).origin)
++      throw new Error(text('Connection addresses do not match.', '连接目标不匹配。'));
++    const challenge = url + '|' + nonce + '|' + relay;
++    const pairing = hello.pair === true;
++    const salt = pairing ? random() : localStorage.getItem(saltKey);
++    if (pairing) {
++      const digest = await crypto.subtle.digest('SHA-256', encoder.encode('pair|' + challenge));
++      if (!await Promise.race([closed, confirm(hex(digest).slice(0, 8).toUpperCase())])) {
++        ws.send(JSON.stringify({ cancel: true }));
++        throw new Error(text('Pairing cancelled.', '已取消配对。'));
++      }
++      const current = await chrome.runtime.sendMessage({ type: 'getStatus' });
++      if (!current?.success || current.sessions.length > 0) {
++        ws.send(JSON.stringify({ busy: true }));
++        throw new Error(text('This profile already has an active client. Disconnect it first.', '当前配置已有连接，请先断开。'));
++      }
++    }
++    const token = getOrCreateAuthToken();
++    const root = await hmac(encoder.encode(token));
++    const secret = await sign(root, 'local-bridge-v1|' + salt);
++    const key = await hmac(unhex(secret));
++    if (!pairing && (!salt || !await verify(key, hello.proof, 'python|' + challenge))) {
++      ws.send(JSON.stringify({ rejected: true }));
++      throw new Error(text('Credentials do not match. Pair again.', '凭据不匹配，请重新配对。'));
++    }
++    // Only the explicit, human-confirmed flow transfers a new derived pairing key.
++    const reply = pairing ? { key: secret } : { proof: await sign(key, 'extension|' + challenge) };
++    const result = await Promise.race([closed, exchange(reply)]);
++    if (result.ok !== true || !await verify(key, result.proof, 'accepted|' + challenge)
++        || token !== getOrCreateAuthToken() || (!pairing && salt !== localStorage.getItem(saltKey)))
++      throw new Error(text('Pairing is no longer valid.', '配对已失效。'));
++    if (pairing)
++      localStorage.setItem(saltKey, salt!);
++    return relay;
++  } finally {
++    ws.close();
++  }
++}
+diff --git a/packages/extension/src/ui/manage.html b/packages/extension/src/ui/manage.html
+index 7db599c..6d24697 100644
+--- a/packages/extension/src/ui/manage.html
++++ b/packages/extension/src/ui/manage.html
+@@ -1,9 +1,10 @@
+ <!DOCTYPE html>
+-<html lang="en">
++<!-- Modified for Playwright Local Bridge -->
++<html lang="zh-CN">
+ <head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+-  <title>Playwright Extension</title>
++  <title>管理 Playwright Local Bridge</title>
+   <link rel="icon" type="image/png" sizes="32x32" href="../../icons/icon-32.png">
+   <link rel="icon" type="image/png" sizes="16x16" href="../../icons/icon-16.png">
+   <link rel="stylesheet" href="common.css">
+diff --git a/packages/extension/src/ui/manage.tsx b/packages/extension/src/ui/manage.tsx
+index 6408d5f..e1a4339 100644
+--- a/packages/extension/src/ui/manage.tsx
++++ b/packages/extension/src/ui/manage.tsx
+@@ -1,5 +1,6 @@
+ /**
+  * Copyright (c) Microsoft Corporation.
++ * Modified for Playwright Local Bridge: local profile pairing and management.
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -14,10 +15,11 @@
+  * limitations under the License.
+  */
+ 
++import { text } from './language';
+ import React, { useState, useEffect } from 'react';
+ import { createRoot } from 'react-dom/client';
+ import { Button, PageHeader, TabItem } from './tabItem';
+-import { AuthTokenSection } from './authToken';
++import { revokeLocalPairing } from './authToken';
+ 
+ import type { PageMessage, SessionStatus } from '../types';
+ 
+@@ -28,9 +30,11 @@ type Connection = {
+ };
+ 
+ const ManageApp: React.FC = () => {
++  const [paired, setPaired] = useState(!!localStorage.getItem('local-bridge-salt'));
+   const [connections, setConnections] = useState<Connection[]>([]);
+ 
+   const loadStatus = async () => {
++    setPaired(!!localStorage.getItem('local-bridge-salt'));
+     const response = await chrome.runtime.sendMessage<PageMessage>({ type: 'getStatus' });
+     const sessions = response.sessions as SessionStatus[];
+     const loaded = await Promise.all(sessions.map(async ({ id, clientName, tabIds }) => {
+@@ -42,17 +46,32 @@ const ManageApp: React.FC = () => {
+ 
+   useEffect(() => {
+     void loadStatus();
+-    // Each change of a client or of its tabs is also a change of a tab.
++    // New and closing tabs include the short-lived connection page.
+     const reload = () => void loadStatus();
+     const events = [chrome.tabs.onCreated, chrome.tabs.onUpdated, chrome.tabs.onRemoved];
++    window.addEventListener('focus', reload);
++    window.addEventListener('storage', reload);
+     for (const event of events)
+       event.addListener(reload);
+     return () => {
++      window.removeEventListener('focus', reload);
++      window.removeEventListener('storage', reload);
+       for (const event of events)
+         event.removeListener(reload);
+     };
+   }, []);
+ 
++  // Disconnecting does not close user tabs. Refresh only while a client is listed.
++  useEffect(() => {
++    if (!connections.length)
++      return;
++    const timer = setInterval(() => {
++      if (!document.hidden)
++        void loadStatus();
++    }, 2000);
++    return () => clearInterval(timer);
++  }, [connections.length]);
++
+   const openTab = async (tab: chrome.tabs.Tab) => {
+     await chrome.tabs.update(tab.id!, { active: true });
+     await chrome.windows.update(tab.windowId, { focused: true });
+@@ -66,15 +85,30 @@ const ManageApp: React.FC = () => {
+   return (
+     <div className='page'>
+       <PageHeader />
+-      <h2 className='section-title'>Connected clients</h2>
++      <div className='card'>
++        <div className='card-header'>
++          <h2 className='card-title'>{paired ? text('Local client paired', '本机已配对') : text('No local pairing', '尚未配对')}</h2>
++          {paired && <Button variant='default' onClick={async () => {
++            revokeLocalPairing();
++            const current = await chrome.runtime.sendMessage<PageMessage>({ type: 'getStatus' });
++            await Promise.all(current.sessions.map((item: SessionStatus) => disconnect(item.id)));
++            await loadStatus();
++          }}>{text('Revoke and disconnect', '撤销授权并断开')}</Button>}
++        </div>
++        <div className='card-body'>
++          {paired ? text('A paired local client can control all ordinary tabs in this profile. Revoking access requires a new pairing.', '本机脚本可自动连接此配置的所有普通网页。撤销后需重新配对。')
++            : text('Run your script with bridge=local and compare the code here with the one in your terminal.', '请在脚本的连接地址里加上 bridge=local，运行后核对终端与配对页的配对码。')}
++        </div>
++      </div>
++      <h2 className='section-title'>{text('Connections', '当前连接')}</h2>
+       {connections.map(connection => (
+         <div className='card connection' key={connection.id}>
+           <div className='card-header'>
+             <div>
+               <h2 className='card-title'>{connection.clientName}</h2>
+-              <div className='muted'>{connection.tabs.length === 1 ? '1 tab' : `${connection.tabs.length} tabs`}</div>
++              <div className='muted'>{connection.tabs.length} {text(connection.tabs.length === 1 ? 'tab' : 'tabs', '个标签')}</div>
+             </div>
+-            <Button variant='default' onClick={() => disconnect(connection.id)}>Disconnect</Button>
++            <Button variant='default' onClick={() => disconnect(connection.id)}>{text('Disconnect', '断开')}</Button>
+           </div>
+           {connection.tabs.length > 0 && (
+             <div className='list'>
+@@ -86,16 +120,17 @@ const ManageApp: React.FC = () => {
+       {!connections.length && (
+         <div className='card'>
+           <div className='status-banner empty'>
+-            No clients are connected. To connect a client, start the Playwright CLI or the Playwright MCP server with the --extension flag.
++            {text('No client is connected.', '当前没有脚本连接。')}
+           </div>
+         </div>
+       )}
+-      <AuthTokenSection />
++
+     </div>
+   );
+ };
+ 
+ // Initialize the React app
++document.title = text('Manage Playwright Local Bridge', '管理 Playwright Local Bridge');
+ const container = document.getElementById('root');
+ if (container) {
+   const root = createRoot(container);
+diff --git a/packages/extension/src/ui/tabItem.tsx b/packages/extension/src/ui/tabItem.tsx
+index 6972974..9134b33 100644
+--- a/packages/extension/src/ui/tabItem.tsx
++++ b/packages/extension/src/ui/tabItem.tsx
+@@ -1,5 +1,6 @@
+ /**
+  * Copyright (c) Microsoft Corporation.
++ * Modified for Playwright Local Bridge: local profile pairing and management.
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -33,7 +34,7 @@ export const PageHeader: React.FC<{ children?: React.ReactNode }> = ({ children
+   return (
+     <header className='page-header'>
+       <img className='page-logo' src='icons/icon-48.png' alt='' />
+-      <h1 className='page-title'>Playwright Extension</h1>
++      <h1 className='page-title'>Playwright Local Bridge</h1>
+       {children}
+     </header>
+   );

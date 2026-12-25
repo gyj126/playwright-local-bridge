@@ -1,0 +1,25 @@
+name: Report a bug
+description: Share a reproducible problem with the local extension or wheel
+body:
+  - type: markdown
+    attributes:
+      value: "Please omit pairing codes, secrets, private addresses and real tab titles. For sensitive reports see SECURITY.md."
+  - type: input
+    id: environment
+    attributes:
+      label: OS, CPU, Chrome, Python and installed wheel versions
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal example and steps to reproduce
+      description: Use a disposable profile with a public test page. State whether you used sync or async Playwright.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
