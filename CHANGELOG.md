@@ -1,10 +1,10 @@
 # Changelog
 
-## 1.66.0.2 · Unreleased store candidate
+## 1.66.0.2 · 2026-12-26
 
-We submitted Chrome Web Store item `lhpekfnkpphfcggdddbmnchhhfongchc` for review with automatic publication on approval. The current public release remains 1.66.0.1. Its Python package and unpacked extension with ID `bdoodafiliebmbglndmpcbikejndihkh` stay usable together.
+First [Chrome Web Store release](https://chromewebstore.google.com/detail/playwright-local-bridge/lhpekfnkpphfcggdddbmnchhhfongchc). Use the [1.66.0.2 Python package](https://pypi.org/project/playwright-local-bridge/1.66.0.2/) with either the store extension or the [unpacked ZIP for v1.66.0.2](https://github.com/gyj126/playwright-local-bridge/releases/tag/v1.66.0.2). Both use ID `lhpekfnkpphfcggdddbmnchhhfongchc`. Chrome updates the store installation automatically. The 1.66.0.1 Python package and its original unpacked extension (`bdoodafiliebmbglndmpcbikejndihkh`) still work together with their existing pairing.
 
-- Bind the Python launcher, relay origin and unpacked build to the new ID. Keep old credentials separate. Users switching from the previous ID pair again once per profile. Both Python APIs keep the same connection string.
+- Bind the Python launcher, relay origin and unpacked build to the new ID. Keep old credentials separate. Users switching from the previous ID pair again once per profile. Both Python APIs keep the same connection string, `extension://chrome?bridge=local`.
 - Preserve local pairing, the compatibility relay, token checks, manual tab selection and optional grouping. The standard Python connection still leaves automatic grouping off. The permissions remain `debugger`, `tabs`, `tabGroups` and `storage`.
 - Add English and Simplified Chinese [store materials](store/README.md), [privacy disclosures](PRIVACY.md) and an updated pairing notice.
 - Validate the store identity in CI. Generate the unpacked GitHub ZIP and a separate store upload ZIP. The publisher handles store submission manually.

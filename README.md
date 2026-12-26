@@ -1,6 +1,6 @@
 # Playwright Local Bridge
 
-English · [简体中文](README.zh-CN.md) · [Privacy](PRIVACY.md) · [PyPI](https://pypi.org/project/playwright-local-bridge/) · [Download Chrome extension](https://github.com/gyj126/playwright-local-bridge/releases/latest/download/playwright-local-bridge-extension.zip)
+English · [简体中文](README.zh-CN.md) · [Privacy](PRIVACY.md) · [PyPI](https://pypi.org/project/playwright-local-bridge/) · [Chrome Web Store](https://chromewebstore.google.com/detail/playwright-local-bridge/lhpekfnkpphfcggdddbmnchhhfongchc) · [Extension ZIP](https://github.com/gyj126/playwright-local-bridge/releases/latest/download/playwright-local-bridge-extension.zip)
 
 [![PyPI version](https://img.shields.io/pypi/v/playwright-local-bridge)](https://pypi.org/project/playwright-local-bridge/)
 [![Monthly downloads](https://img.shields.io/pypi/dm/playwright-local-bridge)](https://pypi.org/project/playwright-local-bridge/)
@@ -10,7 +10,7 @@ English · [简体中文](README.zh-CN.md) · [Privacy](PRIVACY.md) · [PyPI](ht
 ![macOS Intel and Apple Silicon](https://img.shields.io/badge/macOS-Intel%20%7C%20Apple%20Silicon-282C34)
 ![Windows x64 and ARM64](https://img.shields.io/badge/Windows-x64%20%7C%20ARM64-0078D4)
 
-Connect Playwright Python to the tabs already open in your Chrome profile. Install the Python package and Chrome extension once. In an existing Playwright script, change just the endpoint.
+Connect Playwright Python to tabs already open in your Chrome profile. In a project without the official `playwright` package, run `uv add playwright-local-bridge`, then [add the extension to Chrome](https://chromewebstore.google.com/detail/playwright-local-bridge/lhpekfnkpphfcggdddbmnchhhfongchc). Keep your Python imports and change just the endpoint.
 
 ```diff
 - browser = p.chromium.connect_over_cdp("extension://chrome", timeout=120_000)
@@ -31,12 +31,7 @@ Connect Playwright Python to the tabs already open in your Chrome profile. Insta
 
 Use Python 3.10+ and desktop Google Chrome on macOS (Intel or Apple Silicon) or Windows (x64 or ARM64). This independently maintained fork of Microsoft Playwright uses the [PyPI distribution `playwright-local-bridge`](https://pypi.org/project/playwright-local-bridge/). Your scripts still import `playwright`.
 
-**Current release · 1.66.0.1.** Keep your existing Python package, unpacked extension and pairing. We submitted 1.66.0.2 to the Chrome Web Store for review. Chrome will publish it automatically on approval. If it appears before the matching Python package reaches PyPI, wait for both before switching. The store extension uses a different ID and requires a new pairing.
-
-| Python version | Chrome extension | Expected ID |
-|---|---|---|
-| [1.66.0.1](https://pypi.org/project/playwright-local-bridge/1.66.0.1/) · released | [Unpacked ZIP from v1.66.0.1](https://github.com/gyj126/playwright-local-bridge/releases/tag/v1.66.0.1) | `bdoodafiliebmbglndmpcbikejndihkh` |
-| 1.66.0.2 · source candidate | [Store candidate and matching unpacked build](CONTRIBUTING.md#build) | `lhpekfnkpphfcggdddbmnchhhfongchc` |
+**Already using 1.66.0.1?** You can keep your current extension and pairing. Read [Upgrading](#upgrading) before switching to the store version.
 
 ### 1. Install the Python package
 
@@ -56,15 +51,16 @@ python -m pip install playwright-local-bridge
 
 Both commands choose the wheel for your Python interpreter. This connection uses your installed Chrome. You can skip `playwright install`.
 
-Check the environment with `python -m playwright.local_bridge doctor` and the version with `python -m playwright --version`. In a uv project, prefix Python commands with `uv run`. The first three numbers identify the upstream version and the last is the Local Bridge revision. For example, `1.66.0.1` is the first build based on Playwright 1.66.0.
+Run `python -m playwright.local_bridge doctor` to check the installation and package version. In a uv project, prefix Python commands with `uv run`. The first three numbers identify the upstream version and the last is the Local Bridge revision. For example, `1.66.0.2` is the second build based on Playwright 1.66.0.
 
-### 2. Load the Chrome extension
+### 2. Install the Chrome extension
 
-1. For Python package 1.66.0.1, [download its extension ZIP](https://github.com/gyj126/playwright-local-bridge/releases/download/v1.66.0.1/playwright-local-bridge-extension.zip) and compare its SHA-256 with [SHA256SUMS.txt](https://github.com/gyj126/playwright-local-bridge/releases/download/v1.66.0.1/SHA256SUMS.txt). Extract the ZIP to a folder you will keep.
-2. In the Chrome profile you want to connect, open `chrome://extensions/`, turn on **Developer mode**, click **Load unpacked** and select the folder containing `manifest.json`.
-3. Check that **Playwright Local Bridge** appears with the ID listed for your Python version. Microsoft’s official extension can stay installed.
+In the profile you want to connect, open [Playwright Local Bridge in the Chrome Web Store](https://chromewebstore.google.com/detail/playwright-local-bridge/lhpekfnkpphfcggdddbmnchhhfongchc). Click **Add to Chrome**, review the permissions and confirm. Chrome updates the extension automatically. You can leave Developer mode off.
 
-The ZIP is ready to load. You do not need to run any commands in the extension folder or install a background service.
+**Prefer manual installation?** Choose one installation method per profile. The store and unpacked builds of 1.66.0.2 share the same extension ID. Microsoft's official extension can stay installed.
+
+1. [Download the latest ZIP](https://github.com/gyj126/playwright-local-bridge/releases/latest/download/playwright-local-bridge-extension.zip) and compare its SHA-256 with [SHA256SUMS.txt](https://github.com/gyj126/playwright-local-bridge/releases/latest/download/SHA256SUMS.txt). For a pinned package, use the [matching release](#upgrading).
+2. Extract the ZIP to a folder you will keep. Open `chrome://extensions/`, turn on **Developer mode**, click **Load unpacked** and select the folder containing `manifest.json`. No build commands or background service are required.
 
 ### 3. Pair and run
 
@@ -151,6 +147,7 @@ def endpoint(data_root, chrome_binary):
 
 | Symptom | Next step |
 |---|---|
+| Store extension installed but `doctor` reports 1.66.0.1 | To switch to the first store release, run `uv add "playwright-local-bridge==1.66.0.2" --refresh-package playwright-local-bridge` and pair again. This pins the package. See [Upgrading](#upgrading) for later releases. |
 | Unknown `bridge` parameter or official tab picker | Run `python -m playwright.local_bridge doctor` with the same interpreter that runs your script. Include `?bridge=local` in the URL. |
 | Missing `playwright.local_bridge` module or conflicting packages | Check the interpreter selected in your IDE or terminal. If both distributions were installed, follow [Switching packages](#switching-packages). |
 | Timeout | Check the profile directory, extension ID and enabled status. Allow enough time for first pairing. |
@@ -168,9 +165,18 @@ Both distributions provide the `playwright` directory. Removing one can delete f
 
 ## Upgrading
 
-**Staying on the original extension?** Pin the dependency to `playwright-local-bridge==1.66.0.1` and keep the [matching release ZIP](https://github.com/gyj126/playwright-local-bridge/releases/tag/v1.66.0.1). You do not need to reload it.
+| Python package | Chrome extension | Expected ID |
+|---|---|---|
+| [1.66.0.2](https://pypi.org/project/playwright-local-bridge/1.66.0.2/) | [Chrome Web Store](https://chromewebstore.google.com/detail/playwright-local-bridge/lhpekfnkpphfcggdddbmnchhhfongchc) or [v1.66.0.2 ZIP](https://github.com/gyj126/playwright-local-bridge/releases/tag/v1.66.0.2) | `lhpekfnkpphfcggdddbmnchhhfongchc` |
+| [1.66.0.1](https://pypi.org/project/playwright-local-bridge/1.66.0.1/) | [v1.66.0.1 ZIP](https://github.com/gyj126/playwright-local-bridge/releases/tag/v1.66.0.1) | `bdoodafiliebmbglndmpcbikejndihkh` |
 
-**Changing extension IDs?** Wait for the matching release or use a separate test profile for the [source candidate](store/reviewer-instructions.md). The two IDs use separate browser storage and OS credential entries. To retire the old setup, [revoke and remove its credential](#reset-or-uninstall) with the old package before switching. Install the new pair together, verify the ID and approve once per profile. Your connection string stays the same.
+**Staying on the original extension?** Pin the dependency to `playwright-local-bridge==1.66.0.1` and keep its unpacked extension. Your pairing remains valid.
+
+**Moving from 1.66.0.1 to the store?** The two IDs use separate browser storage and OS credential entries.
+
+1. Disconnect the old session. If you are retiring the old installation, [revoke its pairing and clear the credential](#reset-or-uninstall) with the old package before upgrading.
+2. Upgrade the Python package and [install the store extension](https://chromewebstore.google.com/detail/playwright-local-bridge/lhpekfnkpphfcggdddbmnchhhfongchc) in the target profile.
+3. Keep `extension://chrome?bridge=local`. Run the script, compare the codes and approve once for each profile.
 
 For a uv project, adjust any exact version pin before upgrading the lockfile and syncing the environment.
 
@@ -179,7 +185,9 @@ uv lock --upgrade-package playwright-local-bridge
 uv sync
 ```
 
-With pip, run `python -m pip install --upgrade playwright-local-bridge`. For updates within the same extension ID, disconnect active sessions and extract the [matching release ZIP](https://github.com/gyj126/playwright-local-bridge/releases) into the original folder. Click **Reload** in `chrome://extensions/` and verify the ID. Once store installation is available, choose either the store or the unpacked build for each profile. Chrome updates store installs automatically.
+With pip, run `python -m pip install --upgrade playwright-local-bridge`.
+
+Chrome updates store installations automatically. To update an **unpacked extension with the same ID**, disconnect active sessions and extract the [matching release ZIP](https://github.com/gyj126/playwright-local-bridge/releases) into the original folder. Click **Reload** in `chrome://extensions/` and verify the ID.
 
 ## Reset or uninstall
 
@@ -189,7 +197,7 @@ Click **Revoke and disconnect** in the extension, then remove the local key for 
 python -m playwright.local_bridge forget --profile Default
 ```
 
-Run the script again to pair. To roll back, remove the unpacked extension and restore your original project dependency and endpoint. Use a separate, clean environment to install upstream Playwright 1.66.0.
+Run the script again to pair. To roll back, remove Playwright Local Bridge from `chrome://extensions/` and restore your original project dependency and endpoint. Use a separate, clean environment to install upstream Playwright 1.66.0.
 
 ```sh
 python -m pip install "playwright==1.66.0"

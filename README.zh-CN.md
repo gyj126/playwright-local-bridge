@@ -1,6 +1,6 @@
 # Playwright Local Bridge
 
-[English](README.md) · 简体中文 · [隐私政策](PRIVACY.zh-CN.md) · [PyPI](https://pypi.org/project/playwright-local-bridge/) · [下载 Chrome 扩展](https://github.com/gyj126/playwright-local-bridge/releases/latest/download/playwright-local-bridge-extension.zip)
+[English](README.md) · 简体中文 · [隐私政策](PRIVACY.zh-CN.md) · [PyPI](https://pypi.org/project/playwright-local-bridge/) · [Chrome 网上应用店](https://chromewebstore.google.com/detail/playwright-local-bridge/lhpekfnkpphfcggdddbmnchhhfongchc) · [扩展 ZIP](https://github.com/gyj126/playwright-local-bridge/releases/latest/download/playwright-local-bridge-extension.zip)
 
 [![PyPI version](https://img.shields.io/pypi/v/playwright-local-bridge)](https://pypi.org/project/playwright-local-bridge/)
 [![Monthly downloads](https://img.shields.io/pypi/dm/playwright-local-bridge)](https://pypi.org/project/playwright-local-bridge/)
@@ -10,7 +10,7 @@
 ![macOS Intel and Apple Silicon](https://img.shields.io/badge/macOS-Intel%20%7C%20Apple%20Silicon-282C34)
 ![Windows x64 and ARM64](https://img.shields.io/badge/Windows-x64%20%7C%20ARM64-0078D4)
 
-用 Playwright Python 操作 Chrome 里已经打开的网页，沿用原来的登录状态。安装一次 Python 包和 Chrome 扩展后，已有脚本只需改连接地址。
+用 Playwright Python 操作 Chrome 里已经打开的网页，沿用原来的登录状态。在未安装官方 `playwright` 包的项目中执行 `uv add playwright-local-bridge`，然后[从商店添加到 Chrome](https://chromewebstore.google.com/detail/playwright-local-bridge/lhpekfnkpphfcggdddbmnchhhfongchc)。已有脚本保留原来的导入语句，只需改连接地址。
 
 ```diff
 - browser = p.chromium.connect_over_cdp("extension://chrome", timeout=120_000)
@@ -31,12 +31,7 @@
 
 支持 macOS（Intel 和 Apple 芯片）及 Windows（x64 和 ARM64），需安装 Python 3.10 或更高版本和桌面版 Google Chrome。本项目由第三方独立维护，安装时使用 [PyPI 包名 `playwright-local-bridge`](https://pypi.org/project/playwright-local-bridge/)，代码仍然导入 `playwright`。
 
-**当前正式版为 1.66.0.1。** 现有用户可以继续使用原来的 Python 包、解压版扩展和配对。1.66.0.2 已提交 Chrome 网上应用店审核，通过后将自动上架。如果商店扩展先上线，请等 PyPI 发布配套版本后再一起切换。商店扩展使用新 ID，首次使用需要重新配对。
-
-| Python 包版本 | Chrome 扩展 | 对应 ID |
-|---|---|---|
-| [1.66.0.1](https://pypi.org/project/playwright-local-bridge/1.66.0.1/) · 正式版 | [v1.66.0.1 解压版 ZIP](https://github.com/gyj126/playwright-local-bridge/releases/tag/v1.66.0.1) | `bdoodafiliebmbglndmpcbikejndihkh` |
-| 1.66.0.2 · 源码候选版 | [商店候选包及配套解压版](CONTRIBUTING.md#build) | `lhpekfnkpphfcggdddbmnchhhfongchc` |
+**正在使用 1.66.0.1？** 原来的扩展和配对可以继续使用。切换到商店版前请先阅读[升级说明](#升级)。
 
 ### 1. 安装 Python 包
 
@@ -56,15 +51,16 @@ python -m pip install playwright-local-bridge
 
 两种方式都会按 Python 解释器架构自动选择安装包。此连接方式直接使用本机 Chrome，无需执行 `playwright install`。
 
-执行 `python -m playwright.local_bridge doctor` 检查安装环境，用 `python -m playwright --version` 查看版本。uv 项目可在 Python 命令前加 `uv run`。版本号前三段对应上游，第四段是定制序号。例如 `1.66.0.1` 表示基于 Playwright 1.66.0 的第一个定制版本。
+执行 `python -m playwright.local_bridge doctor` 检查安装环境并查看包版本。uv 项目可在 Python 命令前加 `uv run`。版本号前三段对应上游，第四段是定制序号。例如 `1.66.0.2` 表示基于 Playwright 1.66.0 的第二个定制版本。
 
-### 2. 加载 Chrome 扩展
+### 2. 安装 Chrome 扩展
 
-1. 使用 Python 包 1.66.0.1 时，[下载配套扩展 ZIP](https://github.com/gyj126/playwright-local-bridge/releases/download/v1.66.0.1/playwright-local-bridge-extension.zip)，对照 [SHA256SUMS.txt](https://github.com/gyj126/playwright-local-bridge/releases/download/v1.66.0.1/SHA256SUMS.txt) 核对 SHA-256。解压到一个可以长期保留的文件夹。
-2. 在要自动化的 Chrome 配置中打开 `chrome://extensions/`，启用「开发者模式」，点击「加载已解压的扩展程序」，选择包含 `manifest.json` 的文件夹。
-3. 确认扩展名为 **Playwright Local Bridge**，ID 与上表中 Python 包版本对应。可以同时保留微软官方扩展。
+在要连接的 Chrome 配置中打开 [Playwright Local Bridge 商店页面](https://chromewebstore.google.com/detail/playwright-local-bridge/lhpekfnkpphfcggdddbmnchhhfongchc)，点击「添加至 Chrome」，查看权限并确认安装。Chrome 会自动更新扩展，无需开启开发者模式。
 
-ZIP 解压后即可加载。无需在扩展目录执行命令，也无需安装常驻服务。
+**手动安装备用方案。** 1.66.0.2 的商店版和解压版使用同一个扩展 ID，同一配置中任选一种即可。微软官方扩展可以保留。
+
+1. [下载最新版 ZIP](https://github.com/gyj126/playwright-local-bridge/releases/latest/download/playwright-local-bridge-extension.zip)，对照 [SHA256SUMS.txt](https://github.com/gyj126/playwright-local-bridge/releases/latest/download/SHA256SUMS.txt) 核对 SHA-256。如果固定了 Python 包版本，请下载[对应版本的扩展](#升级)。
+2. 将 ZIP 解压到长期保留的目录。在 `chrome://extensions/` 启用「开发者模式」，点击「加载已解压的扩展程序」，选择包含 `manifest.json` 的文件夹。无需执行构建命令或安装常驻服务。
 
 ### 3. 配对并运行
 
@@ -151,6 +147,7 @@ def endpoint(data_root, chrome_binary):
 
 | 现象 | 处理方式 |
 |---|---|
+| 已装商店扩展，`doctor` 仍显示 1.66.0.1 | 如需切换到商店首版，执行 `uv add "playwright-local-bridge==1.66.0.2" --refresh-package playwright-local-bridge`，再重新配对。该命令会固定版本，后续更新请参阅[升级](#升级)。 |
 | 提示不认识 `bridge` 参数，或弹出官方选页界面 | 用运行脚本的同一个 Python 解释器执行 `python -m playwright.local_bridge doctor`，确认连接地址包含 `?bridge=local`。 |
 | 找不到 `playwright.local_bridge`，或检测到混装 | 核对 PyCharm 或终端使用的解释器。若两个包曾混装，请按[切换安装包](#切换安装包)中的步骤重建环境。 |
 | 连接超时 | 检查配置目录名、扩展 ID 和启用状态。首次配对请预留足够时间。 |
@@ -168,9 +165,18 @@ def endpoint(data_root, chrome_binary):
 
 ## 升级
 
-**继续使用原版。** 将依赖固定为 `playwright-local-bridge==1.66.0.1`，保留 [v1.66.0.1 的解压版](https://github.com/gyj126/playwright-local-bridge/releases/tag/v1.66.0.1)，无需重新加载或配对。
+| Python 包版本 | Chrome 扩展 | 对应 ID |
+|---|---|---|
+| [1.66.0.2](https://pypi.org/project/playwright-local-bridge/1.66.0.2/) | [Chrome 网上应用店](https://chromewebstore.google.com/detail/playwright-local-bridge/lhpekfnkpphfcggdddbmnchhhfongchc) 或 [v1.66.0.2 解压版 ZIP](https://github.com/gyj126/playwright-local-bridge/releases/tag/v1.66.0.2) | `lhpekfnkpphfcggdddbmnchhhfongchc` |
+| [1.66.0.1](https://pypi.org/project/playwright-local-bridge/1.66.0.1/) | [v1.66.0.1 解压版 ZIP](https://github.com/gyj126/playwright-local-bridge/releases/tag/v1.66.0.1) | `bdoodafiliebmbglndmpcbikejndihkh` |
 
-**切换扩展 ID。** 等待配套版本正式发布，或在独立的测试配置中[验证候选版](store/reviewer-instructions.md)。两个 ID 的扩展存储和系统凭据各自独立。停用原版前，请先用旧版扩展和 Python 包[撤销配对并清除凭据](#重置配对或卸载)。切换时一起升级 Python 包和扩展，核对新 ID，每个配置重新配对一次。连接地址保持不变。
+**继续使用 1.66.0.1。** 将依赖固定为 `playwright-local-bridge==1.66.0.1`，保留配套解压版扩展，无需重新加载或配对。
+
+**从 1.66.0.1 切换到商店版。** 两个 ID 的扩展存储和系统凭据各自独立。
+
+1. 断开旧版连接。如果打算停用旧版，请在升级前用旧扩展和旧 Python 包[撤销配对并清除凭据](#重置配对或卸载)。
+2. 升级 Python 包，并在目标 Chrome 配置中[安装商店版扩展](https://chromewebstore.google.com/detail/playwright-local-bridge/lhpekfnkpphfcggdddbmnchhhfongchc)。
+3. 继续使用 `extension://chrome?bridge=local`。运行脚本，核对配对码，每个配置重新授权一次。
 
 uv 项目先调整依赖中的固定版本约束，再执行以下命令。
 
@@ -179,7 +185,9 @@ uv lock --upgrade-package playwright-local-bridge
 uv sync
 ```
 
-使用 pip 时执行 `python -m pip install --upgrade playwright-local-bridge`。更新同一 ID 的解压版扩展时，先断开连接，将[对应版本 ZIP](https://github.com/gyj126/playwright-local-bridge/releases) 解压到原加载目录，在 `chrome://extensions/` 点击「重新加载」，核对扩展 ID。商店版可安装后，同一配置中请在商店版和解压版之间任选一种。通过商店安装的扩展由 Chrome 自动更新。
+使用 pip 时执行 `python -m pip install --upgrade playwright-local-bridge`。
+
+商店版扩展由 Chrome 自动更新。更新**同一 ID 的解压版扩展**时，先断开连接，将[对应版本 ZIP](https://github.com/gyj126/playwright-local-bridge/releases) 解压到原加载目录，在 `chrome://extensions/` 点击「重新加载」，核对扩展 ID。
 
 ## 重置配对或卸载
 
@@ -189,7 +197,7 @@ uv sync
 python -m playwright.local_bridge forget --profile Default
 ```
 
-重新运行脚本即可配对。如需回退，请移除已加载的扩展，将项目依赖改回官方包，并恢复原来的连接地址。在单独的干净环境中可用以下命令安装官方 Playwright 1.66.0。
+重新运行脚本即可配对。如需回退，请在 `chrome://extensions/` 移除 Playwright Local Bridge，将项目依赖改回官方包，并恢复原来的连接地址。在单独的干净环境中可用以下命令安装官方 Playwright 1.66.0。
 
 ```sh
 python -m pip install "playwright==1.66.0"

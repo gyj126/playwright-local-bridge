@@ -4,7 +4,7 @@ The base is [Playwright Python 1.66.0](https://github.com/microsoft/playwright-p
 
 ## Build
 
-The current store candidate is **1.66.0.2**. Work from a clean checkout with an empty build directory. Keep the public 1.66.0.1 installation and any folder Chrome is currently using separate from this checkout. For the public version's build instructions, see [the 1.66.0.1 tag](https://github.com/gyj126/playwright-local-bridge/blob/v1.66.0.1/CONTRIBUTING.md).
+The example below builds **1.66.0.2**, the first [Chrome Web Store release](https://chromewebstore.google.com/detail/playwright-local-bridge/lhpekfnkpphfcggdddbmnchhhfongchc). To reproduce it, use a clean checkout of [v1.66.0.2](https://github.com/gyj126/playwright-local-bridge/tree/v1.66.0.2) and an empty build directory. Keep installed packages and any folder Chrome currently uses separate from this checkout. For the original unpacked build, see the [1.66.0.1 instructions](https://github.com/gyj126/playwright-local-bridge/blob/v1.66.0.1/CONTRIBUTING.md).
 
 Use Python 3.12 or later for development and Node 24 for the extension. Build the full set on macOS with Xcode Command Line Tools (lipo). Building only the Windows wheels requires Python’s standard library. The builder downloads the upstream wheels pinned by URL and SHA-256 in [the lock file](scripts/upstream.lock.json) and verifies them before applying a single exact-context patch. The generated packages include the client module under `playwright.local_bridge`, updated metadata, attribution and a new RECORD. The upstream driver protocol stays unchanged. The macOS wheel combines the two official Node executables with lipo and preserves each architecture slice.
 
@@ -59,25 +59,25 @@ The browser suite covers the Python pairing flow and the upstream tab picker wit
 
 ## Publish a release
 
-The first three version fields match the pinned upstream client. Use a positive fourth field for the revision, restarting at 1 when upstream changes. Each field must fit Chrome's range (0–65535). A release tag sets `BRIDGE_VERSION` for both builds. Untagged CI defaults to 1.66.0.2 for this candidate.
+The first three version fields match the pinned upstream client. Use a positive fourth field for the revision, restarting at 1 when upstream changes. Each field must fit Chrome's range (0–65535). A release tag sets `BRIDGE_VERSION` for both builds. Untagged CI uses the default in [build_wheels.py](scripts/build_wheels.py).
 
 ### First public store release
 
-1. Merge the reviewed candidate into main and wait for [verification](.github/workflows/ci.yml). Confirm the store ID and both public privacy links. Record the full commit SHA and the SHA-256 of the store ZIP from the `chrome-web-store` artifact. Extract the outer Actions archive first.
-2. Follow the [manual store checklist](store/README.md). We submitted 1.66.0.2 with automatic publication on approval. **Wait for Google to approve the submitted version before pushing the first store release tag.** If changes are requested, keep the existing public release available and coordinate any new version across all builds.
-3. Confirm the approved version, submitted ZIP digest and four platform checks. Tag the exact [submitted revision](https://github.com/gyj126/playwright-local-bridge/commit/17f4cca846ceac74768382b2b76d3aee30971e8c) once, even if documentation on `main` has moved on.
-
-```sh
-git tag v1.66.0.2 17f4cca846ceac74768382b2b76d3aee30971e8c
-git push origin v1.66.0.2
-```
-
-4. Wait for the [release workflow](.github/workflows/release.yml). It checks the tag, main ancestry and store binding, tests wheels on four architectures, publishes via PyPI Trusted Publishing and creates the two-file GitHub Release. It verifies public digests and installs from PyPI using pip and uv. Compare the store ZIP digest to the reviewed copy.
-5. The store and PyPI publish independently. Check public installation, search visibility, pairing and upgrades in test profiles. Update the guides and changelog with the verified public link and release status once both are available.
+On 2026-12-26 the Chrome Web Store published 1.66.0.2 automatically after approval. The matching [v1.66.0.2 release](https://github.com/gyj126/playwright-local-bridge/releases/tag/v1.66.0.2) uses [commit 17f4cca](https://github.com/gyj126/playwright-local-bridge/commit/17f4cca846ceac74768382b2b76d3aee30971e8c). The [store record](store/README.md) includes the submitted ZIP digest. Keep this tag unchanged.
 
 ### Later updates
 
-For compatible updates, update the changelog, merge into main and push one new four-part tag at a time. The publisher manually submits the resulting store ZIP from the Actions artifact to the same item and checks updates. Actions retains the store artifact for 60 days. The automation never submits to the store. Coordinate the rollout separately for protocol changes so installed clients keep working during review.
+1. Choose a new version greater than the last published version. Check existing tags, PyPI and the store dashboard for conflicts. Update the changelog, both installation guides and the [review instructions](store/reviewer-instructions.md). For protocol changes, plan compatibility during the separate store review period.
+2. Merge the changes into `main` and wait for [verification](.github/workflows/ci.yml). Confirm the store ID and public privacy links. Tag the exact verified commit once. For example, if 1.66.0.3 is still available and you are keeping upstream 1.66.0, run the following from that commit.
+
+   ```sh
+   git tag v1.66.0.3
+   git push origin v1.66.0.3
+   ```
+
+3. Wait for the [release workflow](.github/workflows/release.yml). It checks the tag, main ancestry and store binding, tests wheels on four architectures, publishes via PyPI Trusted Publishing and creates the two-file GitHub Release. It verifies public digests and installs from PyPI using pip and uv.
+4. Download the `chrome-web-store` artifact from that release run within 60 days. Extract the outer archive and record the commit SHA and SHA-256 of `playwright-local-bridge-store.zip`. Follow the [manual submission checklist](store/README.md) to upload that inner ZIP to the existing store item. Actions does not submit it to Google.
+5. After approval, verify the version in the store, installation, pairing and upgrades in clean test profiles. Update the guides and changelog with the release status.
 
 The existing PyPI trusted publisher uses repository `gyj126/playwright-local-bridge`, workflow `release.yml` and environment `pypi`. Keep that environment restricted to tags matching `v*.*.*.*` and publishing permissions separate from build and test jobs.
 

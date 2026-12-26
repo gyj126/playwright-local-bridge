@@ -10,10 +10,10 @@ Use `python -m playwright --version` to identify your Python build. For an unpac
 
 | Package | Expected extension ID |
 | --- | --- |
-| [1.66.0.1 · public release](https://github.com/gyj126/playwright-local-bridge/releases/tag/v1.66.0.1) | `bdoodafiliebmbglndmpcbikejndihkh` |
-| 1.66.0.2 · store candidate and matching unpacked build | `lhpekfnkpphfcggdddbmnchhhfongchc` |
+| 1.66.0.2 · [Chrome Web Store](https://chromewebstore.google.com/detail/playwright-local-bridge/lhpekfnkpphfcggdddbmnchhhfongchc) or [matching unpacked build](https://github.com/gyj126/playwright-local-bridge/releases/tag/v1.66.0.2) | `lhpekfnkpphfcggdddbmnchhhfongchc` |
+| [1.66.0.1 · original unpacked build](https://github.com/gyj126/playwright-local-bridge/releases/tag/v1.66.0.1) | `bdoodafiliebmbglndmpcbikejndihkh` |
 
-The store candidate is in preparation. The [candidate test procedure](store/reviewer-instructions.md) uses the same source revision for both components. A matching extension ID alone cannot authenticate files from an unknown source. The public key can be copied. Use a separate test profile and verify the source before running any script.
+Install from the store or verify the unpacked ZIP against the matching release. A matching extension ID alone cannot authenticate files from an unknown source. The public key can be copied. Use a separate test profile for the [local connection test](store/reviewer-instructions.md) and verify the source before running any script.
 
 ## Grant and revoke access
 

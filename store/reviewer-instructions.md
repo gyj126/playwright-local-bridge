@@ -1,23 +1,25 @@
 # Playwright Local Bridge review guide
 
-This guide tests the **1.66.0.2 store candidate** with a matching Python build. Use the candidate commit and extension item ID provided in **Test instructions** in the developer dashboard. The earlier PyPI 1.66.0.1 package targets a different unpacked installation. The store will publish the extension automatically after approval.
+This guide tests the [**1.66.0.2 store release**](https://chromewebstore.google.com/detail/playwright-local-bridge/lhpekfnkpphfcggdddbmnchhhfongchc) with its matching Python build. The submitted extension ID is `lhpekfnkpphfcggdddbmnchhhfongchc`. The earlier PyPI 1.66.0.1 package targets a different unpacked installation.
 
 No account with the publisher, paid service, remote control server or sign-in to a test website is needed. The Python build downloads verified upstream wheels and installs package dependencies. The example serves one fixed test page on your own computer.
 
 ## 1. Prepare a clean test profile
 
-Use desktop Chrome on macOS (Apple silicon or Intel) or Windows (x64 or ARM64). In a new Chrome test profile with no personal tabs, install the **submitted store item**. Check its ID in `chrome://extensions/`. In `chrome://version/`, note the final folder of **Profile Path**, for example `Profile 1`. Do not share this path.
+Use desktop Chrome on macOS (Apple silicon or Intel) or Windows (x64 or ARM64). In a new Chrome test profile with no personal tabs, install the extension from the store. Check its ID and version in `chrome://extensions/`. In `chrome://version/`, note the final folder of **Profile Path**, for example `Profile 1`. Do not share this path.
 
 The first connection authorizes **all eligible ordinary tabs across regular windows** in that profile. Only approve a code that matches your own terminal. Use a test computer with access to macOS Keychain or Windows Credential Manager.
 
 ## 2. Install the matching Python client
 
-Use Git and Python 3.12 to build the candidate. Start in a new working directory. In the commands below replace `CANDIDATE_SHA` with the full 40-character commit hash from the submission. Check that `git rev-parse HEAD` prints that exact value. Stop if the ID printed by the installed client differs from the submitted extension ID.
+For a quick test, run `python -m pip install "playwright-local-bridge==1.66.0.2"` in a clean virtual environment and continue at [Both platforms](#both-platforms). Stop if the client reports a different ID.
+
+To reproduce the submitted build from source instead, start in a new working directory with Git and Python 3.12. Check that `git rev-parse HEAD` prints the exact commit below.
 
 ```sh
 git clone --no-checkout https://github.com/gyj126/playwright-local-bridge.git
 cd playwright-local-bridge
-git checkout --detach CANDIDATE_SHA
+git checkout --detach 17f4cca846ceac74768382b2b76d3aee30971e8c
 git rev-parse HEAD
 ```
 
